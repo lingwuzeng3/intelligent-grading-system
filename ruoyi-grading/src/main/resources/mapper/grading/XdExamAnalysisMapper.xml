@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdExamAnalysisMapper">
+    
+    <resultMap type="XdExamAnalysis" id="XdExamAnalysisResult">
+        <result property="analysisId"    column="analysis_id"    />
+        <result property="examCourseId"    column="exam_course_id"    />
+        <result property="examCourseName" column="exam_course_name" />
+        <result property="examName" column="exam_name" />
+        <result property="courseName" column="course_name" />
+        <result property="classId"    column="class_id"    />
+        <result property="className" column="class_name" />
+        <result property="headteacherName" column="headteacher_name" />
+        <result property="avgScore"    column="avg_score"    />
+        <result property="maxScore"    column="max_score"    />
+        <result property="minScore"    column="min_score"    />
+        <result property="passRate"    column="pass_rate"    />
+        <result property="excellentRate"    column="excellent_rate"    />
+        <result property="difficulty"    column="difficulty"    />
+        <result property="analysisData"    column="analysis_data"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdExamAnalysisVo">
+        select t.analysis_id, t.exam_course_id, t.class_id, t.avg_score, t.max_score, t.min_score, t.pass_rate, t.excellent_rate, t.difficulty, t.analysis_data, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select concat(e.exam_name, '-', c.course_name) from xd_exam_course ec left join xd_exam e on e.exam_id = ec.exam_id left join xd_course c on c.course_id = ec.course_id where ec.exam_course_id = t.exam_course_id) as exam_course_name, (select e.exam_name from xd_exam_course ec left join xd_exam e on e.exam_id = ec.exam_id where ec.exam_course_id = t.exam_course_id) as exam_name, (select c.course_name from xd_exam_course ec left join xd_course c on c.course_id = ec.course_id where ec.exam_course_id = t.exam_course_id) as course_name, (select c.class_name from xd_class c where c.class_id = t.class_id) as class_name, (select te.real_name from xd_class c left join xd_teacher te on te.teacher_id = c.headteacher_id where c.class_id = t.class_id) as headteacher_name from xd_exam_analysis t
+    </sql>
+
+    <select id="selectXdExamAnalysisList" parameterType="XdExamAnalysis" resultMap="XdExamAnalysisResult">
+        <include refid="selectXdExamAnalysisVo"/>
+        <where>  
+            <if test="examCourseId != null "> and exam_course_id = #{examCourseId}</if>
+            <if test="examId != null "> and exam_course_id in (select exam_course_id from xd_exam_course where exam_id = #{examId})</if>
+            <if test="courseId != null "> and exam_course_id in (select exam_course_id from xd_exam_course where course_id = #{courseId})</if>
+            <if test="classId != null "> and class_id = #{classId}</if>
+            <if test="analysisData != null and analysisData != ''"> and analysis_data = #{analysisData}</if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdExamAnalysisByAnalysisId" parameterType="Long" resultMap="XdExamAnalysisResult">
+        <include refid="selectXdExamAnalysisVo"/>
+        where analysis_id = #{analysisId}
+    </select>
+
+    <insert id="insertXdExamAnalysis" parameterType="XdExamAnalysis" useGeneratedKeys="true" keyProperty="analysisId">
+        insert into xd_exam_analysis
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="examCourseId != null">exam_course_id,</if>
+            <if test="classId != null">class_id,</if>
+            <if test="avgScore != null">avg_score,</if>
+            <if test="maxScore != null">max_score,</if>
+            <if test="minScore != null">min_score,</if>
+            <if test="passRate != null">pass_rate,</if>
+            <if test="excellentRate != null">excellent_rate,</if>
+            <if test="difficulty != null">difficulty,</if>
+            <if test="analysisData != null ">analysis_data,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="examCourseId != null">#{examCourseId},</if>
+            <if test="classId != null">#{classId},</if>
+            <if test="avgScore != null">#{avgScore},</if>
+            <if test="maxScore != null">#{maxScore},</if>
+            <if test="minScore != null">#{minScore},</if>
+            <if test="passRate != null">#{passRate},</if>
+            <if test="excellentRate != null">#{excellentRate},</if>
+            <if test="difficulty != null">#{difficulty},</if>
+            <if test="analysisData != null ">#{analysisData},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdExamAnalysis" parameterType="XdExamAnalysis">
+        update xd_exam_analysis
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="examCourseId != null">exam_course_id = #{examCourseId},</if>
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="avgScore != null">avg_score = #{avgScore},</if>
+            <if test="maxScore != null">max_score = #{maxScore},</if>
+            <if test="minScore != null">min_score = #{minScore},</if>
+            <if test="passRate != null">pass_rate = #{passRate},</if>
+            <if test="excellentRate != null">excellent_rate = #{excellentRate},</if>
+            <if test="difficulty != null">difficulty = #{difficulty},</if>
+            <if test="analysisData != null ">analysis_data = #{analysisData},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where analysis_id = #{analysisId}
+    </update>
+
+    <delete id="deleteXdExamAnalysisByAnalysisId" parameterType="Long">
+        update xd_exam_analysis set del_flag = '2' where analysis_id = #{analysisId}
+    </delete>
+
+    <delete id="deleteXdExamAnalysisByAnalysisIds" parameterType="String">
+        update xd_exam_analysis set del_flag = '2' where analysis_id in 
+        <foreach item="analysisId" collection="array" open="(" separator="," close=")">
+            #{analysisId}
+        </foreach>
+    </delete>
+
+    <select id="selectClassStats" parameterType="Long" resultType="java.util.LinkedHashMap">
+        select st.class_id as classId,
+               count(*) as studentCount,
+               ifnull(round(avg(s.total_score), 1), 0) as avgScore,
+               ifnull(max(s.total_score), 0) as maxScore,
+               ifnull(min(s.total_score), 0) as minScore,
+               ifnull(round(avg(s.objective_score), 1), 0) as avgObjective,
+               ifnull(round(avg(s.subjective_score), 1), 0) as avgSubjective,
+               sum(case when s.level = 'A' then 1 else 0 end) as excellentCount,
+               sum(case when s.level in ('A','B','C','D') then 1 else 0 end) as passCount
+        from xd_exam_score s
+        inner join xd_student st on st.student_id = s.student_id
+        where s.exam_course_id = #{examCourseId}
+          and s.del_flag = '0'
+          and st.del_flag = '0'
+        group by st.class_id
+    </select>
+</mapper>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdGradeMapper">
+    
+    <resultMap type="XdGrade" id="XdGradeResult">
+        <result property="gradeId"    column="grade_id"    />
+        <result property="schoolId"    column="school_id"    />
+        <result property="schoolName" column="school_name" />
+        <result property="gradeName"    column="grade_name"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectXdGradeVo">
+        select t.grade_id, t.school_id, t.grade_name, t.order_num, t.status, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, t.remark, (select s.school_name from xd_school s where s.school_id = t.school_id) as school_name from xd_grade t
+    </sql>
+
+    <select id="selectXdGradeList" parameterType="XdGrade" resultMap="XdGradeResult">
+        <include refid="selectXdGradeVo"/>
+        <where>  
+            <if test="schoolId != null "> and school_id = #{schoolId}</if>
+            <if test="gradeName != null  and gradeName != ''"> and grade_name like concat('%', #{gradeName}, '%')</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdGradeByGradeId" parameterType="Long" resultMap="XdGradeResult">
+        <include refid="selectXdGradeVo"/>
+        where grade_id = #{gradeId}
+    </select>
+
+    <insert id="insertXdGrade" parameterType="XdGrade" useGeneratedKeys="true" keyProperty="gradeId">
+        insert into xd_grade
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="schoolId != null">school_id,</if>
+            <if test="gradeName != null and gradeName != ''">grade_name,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null ">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="schoolId != null">#{schoolId},</if>
+            <if test="gradeName != null and gradeName != ''">#{gradeName},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null ">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdGrade" parameterType="XdGrade">
+        update xd_grade
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="schoolId != null">school_id = #{schoolId},</if>
+            <if test="gradeName != null and gradeName != ''">grade_name = #{gradeName},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null ">remark = #{remark},</if>
+        </trim>
+        where grade_id = #{gradeId}
+    </update>
+
+    <delete id="deleteXdGradeByGradeId" parameterType="Long">
+        update xd_grade set del_flag = '2' where grade_id = #{gradeId}
+    </delete>
+
+    <delete id="deleteXdGradeByGradeIds" parameterType="String">
+        update xd_grade set del_flag = '2' where grade_id in 
+        <foreach item="gradeId" collection="array" open="(" separator="," close=")">
+            #{gradeId}
+        </foreach>
+    </delete>
+</mapper>

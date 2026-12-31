@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdReviewNoticeMapper">
+
+    <insert id="insertNotice">
+        insert into xd_review_notice (teacher_id, group_id, title, content, create_time, del_flag)
+        values (#{teacherId}, #{groupId}, #{title}, #{content}, sysdate(), '0')
+    </insert>
+
+    <select id="selectNoticesByTeacher" resultType="java.util.LinkedHashMap">
+        select notice_id as noticeId,
+               title,
+               content,
+               create_time as createTime
+        from xd_review_notice
+        where teacher_id = #{teacherId}
+          and del_flag = '0'
+        order by notice_id desc
+        limit 20
+    </select>
+
+    <select id="selectNoticeById" resultType="java.util.LinkedHashMap">
+        select notice_id as noticeId,
+               title,
+               content,
+               create_time as createTime
+        from xd_review_notice
+        where notice_id = #{noticeId}
+          and teacher_id = #{teacherId}
+          and del_flag = '0'
+    </select>
+
+    <update id="deleteNotice">
+        update xd_review_notice
+        set del_flag = '1'
+        where notice_id = #{noticeId}
+          and teacher_id = #{teacherId}
+    </update>
+
+</mapper>

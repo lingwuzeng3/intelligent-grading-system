@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdExamClassMapper">
+    
+    <resultMap type="XdExamClass" id="XdExamClassResult">
+        <result property="examClassId"    column="exam_class_id"    />
+        <result property="examCourseId"    column="exam_course_id"    />
+        <result property="examCourseName" column="exam_course_name" />
+        <result property="classId"    column="class_id"    />
+        <result property="className" column="class_name" />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdExamClassVo">
+        select t.exam_class_id, t.exam_course_id, t.class_id, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select concat(e.exam_name, '-', c.course_name) from xd_exam_course ec left join xd_exam e on e.exam_id = ec.exam_id left join xd_course c on c.course_id = ec.course_id where ec.exam_course_id = t.exam_course_id) as exam_course_name, (select c.class_name from xd_class c where c.class_id = t.class_id) as class_name from xd_exam_class t
+    </sql>
+
+    <select id="selectXdExamClassList" parameterType="XdExamClass" resultMap="XdExamClassResult">
+        <include refid="selectXdExamClassVo"/>
+        <where>  
+            <if test="examCourseId != null "> and exam_course_id = #{examCourseId}</if>
+            <if test="classId != null "> and class_id = #{classId}</if>
+            and del_flag = '0'
+        </where>
+        order by t.create_time desc, t.exam_class_id desc
+    </select>
+
+    <select id="selectXdExamClassByExamClassId" parameterType="Long" resultMap="XdExamClassResult">
+        <include refid="selectXdExamClassVo"/>
+        where exam_class_id = #{examClassId}
+    </select>
+
+    <insert id="insertXdExamClass" parameterType="XdExamClass" useGeneratedKeys="true" keyProperty="examClassId">
+        insert into xd_exam_class
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="examCourseId != null">exam_course_id,</if>
+            <if test="classId != null">class_id,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="examCourseId != null">#{examCourseId},</if>
+            <if test="classId != null">#{classId},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdExamClass" parameterType="XdExamClass">
+        update xd_exam_class
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="examCourseId != null">exam_course_id = #{examCourseId},</if>
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where exam_class_id = #{examClassId}
+    </update>
+
+    <delete id="deleteXdExamClassByExamClassId" parameterType="Long">
+        update xd_exam_class set del_flag = '2' where exam_class_id = #{examClassId}
+    </delete>
+
+    <delete id="deleteXdExamClassByExamClassIds" parameterType="String">
+        update xd_exam_class set del_flag = '2' where exam_class_id in 
+        <foreach item="examClassId" collection="array" open="(" separator="," close=")">
+            #{examClassId}
+        </foreach>
+    </delete>
+
+    <select id="selectAllByExamCourseId" parameterType="Long" resultMap="XdExamClassResult">
+        select exam_class_id, exam_course_id, class_id, del_flag, create_by, create_time, update_by, update_time
+        from xd_exam_class where exam_course_id = #{examCourseId}
+    </select>
+</mapper>

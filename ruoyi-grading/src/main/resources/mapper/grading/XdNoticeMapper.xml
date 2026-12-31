@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdNoticeMapper">
+
+    <select id="selectPublishedNotices" resultType="java.util.LinkedHashMap">
+        select notice_id as noticeId,
+               notice_title as title,
+               notice_type as noticeType,
+               notice_content as content,
+               create_time as createTime
+        from sys_notice
+        where status = '0'
+        order by notice_id desc
+        limit 10
+    </select>
+
+    <select id="selectPublishedNoticeById" resultType="java.util.LinkedHashMap">
+        select notice_id as noticeId,
+               notice_title as title,
+               notice_content as content,
+               create_time as createTime
+        from sys_notice
+        where notice_id = #{noticeId}
+          and status = '0'
+    </select>
+
+    <delete id="deletePublishedNotice">
+        delete from sys_notice where notice_id = #{noticeId}
+    </delete>
+
+    <delete id="deleteNoticeRead">
+        delete from sys_notice_read where notice_id = #{noticeId}
+    </delete>
+
+</mapper>

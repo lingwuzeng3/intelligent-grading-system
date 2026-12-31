@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdPaperMapper">
+    
+    <resultMap type="XdPaper" id="XdPaperResult">
+        <result property="paperId"    column="paper_id"    />
+        <result property="examId"    column="exam_id"    />
+        <result property="examName"    column="exam_name"    />
+        <result property="examCourseId"    column="exam_course_id"    />
+        <result property="examCourseName" column="exam_course_name" />
+        <result property="courseId"    column="course_id"    />
+        <result property="courseName" column="course_name" />
+        <result property="paperName"    column="paper_name"    />
+        <result property="totalScore"    column="total_score"    />
+        <result property="questionCount"    column="question_count"    />
+        <result property="paperType"    column="paper_type"    />
+        <result property="paperSize"    column="paper_size"    />
+        <result property="paperFile"    column="paper_file"    />
+        <result property="paperTitle"    column="paper_title"    />
+        <result property="schoolName"    column="school_name"    />
+        <result property="examDuration"    column="exam_duration"    />
+        <result property="instructions"    column="instructions"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectXdPaperVo">
+        select t.paper_id, t.exam_id, t.exam_course_id, t.course_id, t.paper_name, t.total_score, t.question_count, t.paper_type, t.paper_size, t.paper_file, t.paper_title, t.school_name, t.exam_duration, t.instructions, t.status, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, t.remark, (select e.exam_name from xd_exam e where e.exam_id = t.exam_id) as exam_name, (select concat(e.exam_name, '-', c.course_name) from xd_exam_course ec left join xd_exam e on e.exam_id = ec.exam_id left join xd_course c on c.course_id = ec.course_id where ec.exam_course_id = t.exam_course_id) as exam_course_name, (select c.course_name from xd_course c where c.course_id = t.course_id) as course_name from xd_paper t
+    </sql>
+
+    <select id="selectXdPaperList" parameterType="XdPaper" resultMap="XdPaperResult">
+        <include refid="selectXdPaperVo"/>
+        <where>  
+            <if test="examId != null "> and exam_id = #{examId}</if>
+            <if test="examCourseId != null "> and exam_course_id = #{examCourseId}</if>
+            <if test="courseId != null "> and course_id = #{courseId}</if>
+            <if test="paperName != null  and paperName != ''"> and paper_name like concat('%', #{paperName}, '%')</if>
+            <if test="paperType != null and paperType != ''"> and paper_type = #{paperType}</if>
+            <if test="paperFile != null and paperFile != ''"> and paper_file = #{paperFile}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by t.create_time desc, t.paper_id desc
+    </select>
+
+    <select id="selectXdPaperByPaperId" parameterType="Long" resultMap="XdPaperResult">
+        <include refid="selectXdPaperVo"/>
+        where paper_id = #{paperId}
+    </select>
+
+    <insert id="insertXdPaper" parameterType="XdPaper" useGeneratedKeys="true" keyProperty="paperId">
+        insert into xd_paper
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="examId != null">exam_id,</if>
+            <if test="examCourseId != null">exam_course_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="paperName != null and paperName != ''">paper_name,</if>
+            <if test="totalScore != null">total_score,</if>
+            <if test="questionCount != null">question_count,</if>
+            <if test="paperType != null ">paper_type,</if>
+            <if test="paperSize != null ">paper_size,</if>
+            <if test="paperFile != null ">paper_file,</if>
+            <if test="paperTitle != null ">paper_title,</if>
+            <if test="schoolName != null ">school_name,</if>
+            <if test="examDuration != null">exam_duration,</if>
+            <if test="instructions != null ">instructions,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null ">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="examId != null">#{examId},</if>
+            <if test="examCourseId != null">#{examCourseId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="paperName != null and paperName != ''">#{paperName},</if>
+            <if test="totalScore != null">#{totalScore},</if>
+            <if test="questionCount != null">#{questionCount},</if>
+            <if test="paperType != null ">#{paperType},</if>
+            <if test="paperSize != null ">#{paperSize},</if>
+            <if test="paperFile != null ">#{paperFile},</if>
+            <if test="paperTitle != null ">#{paperTitle},</if>
+            <if test="schoolName != null ">#{schoolName},</if>
+            <if test="examDuration != null">#{examDuration},</if>
+            <if test="instructions != null ">#{instructions},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null ">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdPaper" parameterType="XdPaper">
+        update xd_paper
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="examId != null">exam_id = #{examId},</if>
+            <if test="examCourseId != null">exam_course_id = #{examCourseId},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="paperName != null and paperName != ''">paper_name = #{paperName},</if>
+            <if test="totalScore != null">total_score = #{totalScore},</if>
+            <if test="questionCount != null">question_count = #{questionCount},</if>
+            <if test="paperType != null ">paper_type = #{paperType},</if>
+            <if test="paperSize != null ">paper_size = #{paperSize},</if>
+            <if test="paperFile != null ">paper_file = #{paperFile},</if>
+            <if test="paperTitle != null ">paper_title = #{paperTitle},</if>
+            <if test="schoolName != null ">school_name = #{schoolName},</if>
+            <if test="examDuration != null">exam_duration = #{examDuration},</if>
+            <if test="instructions != null ">instructions = #{instructions},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null ">remark = #{remark},</if>
+        </trim>
+        where paper_id = #{paperId}
+    </update>
+
+    <delete id="deleteXdPaperByPaperId" parameterType="Long">
+        update xd_paper set del_flag = '2' where paper_id = #{paperId}
+    </delete>
+
+    <delete id="deleteXdPaperByPaperIds" parameterType="String">
+        update xd_paper set del_flag = '2' where paper_id in 
+        <foreach item="paperId" collection="array" open="(" separator="," close=")">
+            #{paperId}
+        </foreach>
+    </delete>
+    <select id="selectGradeIdsByPaperId" parameterType="Long" resultType="Long">
+        select grade_id from xd_paper_grade where paper_id = #{paperId}
+    </select>
+
+    <select id="selectGradeNamesByPaperId" parameterType="Long" resultType="String">
+        select g.grade_name from xd_grade g
+        inner join xd_paper_grade pg on pg.grade_id = g.grade_id
+        where pg.paper_id = #{paperId} and g.del_flag = '0'
+    </select>
+
+    <insert id="insertPaperGrade" parameterType="XdPaperGrade" useGeneratedKeys="true" keyProperty="id">
+        insert ignore into xd_paper_grade (paper_id, grade_id, create_time)
+        values (#{paperId}, #{gradeId}, sysdate())
+    </insert>
+
+    <delete id="deletePaperGradeByPaperId" parameterType="Long">
+        delete from xd_paper_grade where paper_id = #{paperId}
+    </delete>
+    <select id="selectCustomLayout" parameterType="Long" resultType="java.lang.String">
+        select custom_layout_json from xd_paper where paper_id = #{paperId}
+    </select>
+
+    <update id="updateCustomLayout">
+        update xd_paper set custom_layout_json = #{layoutJson} where paper_id = #{paperId}
+    </update>
+
+</mapper>

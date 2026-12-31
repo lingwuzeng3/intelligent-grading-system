@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdAnswerDetailMapper">
+    
+    <resultMap type="XdAnswerDetail" id="XdAnswerDetailResult">
+        <result property="detailId"    column="detail_id"    />
+        <result property="sheetId"    column="sheet_id"    />
+        <result property="studentNo" column="student_no" />
+        <result property="studentName" column="student_name" />
+        <result property="className" column="class_name" />
+        <result property="examName" column="exam_name" />
+        <result property="courseName" column="course_name" />
+        <result property="questionId"    column="question_id"    />
+        <result property="questionNo" column="question_no" />
+        <result property="answer"    column="answer"    />
+        <result property="standardAnswer" column="standard_answer" />
+        <result property="isCorrect"    column="is_correct"    />
+        <result property="score"    column="score"    />
+        <result property="confidence"    column="confidence"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdAnswerDetailVo">
+        select t.detail_id, t.sheet_id, t.question_id, t.answer, t.is_correct, t.score, t.confidence,
+               t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time,
+               st.student_no, st.real_name as student_name, c.class_name,
+               q.question_no, q.answer as standard_answer,
+               e.exam_name, co.course_name
+        from xd_answer_detail t
+        left join xd_answer_sheet sh on sh.sheet_id = t.sheet_id
+        left join xd_student st on st.student_id = sh.student_id
+        left join xd_class c on c.class_id = st.class_id
+        left join xd_question q on q.question_id = t.question_id
+        left join xd_student_exam se on se.stu_exam_id = sh.stu_exam_id
+        left join xd_exam_course ec on ec.exam_course_id = se.exam_course_id
+        left join xd_exam e on e.exam_id = ec.exam_id
+        left join xd_course co on co.course_id = ec.course_id
+    </sql>
+
+    <select id="selectXdAnswerDetailList" parameterType="XdAnswerDetail" resultMap="XdAnswerDetailResult">
+        <include refid="selectXdAnswerDetailVo"/>
+        <where>  
+            <if test="sheetId != null "> and t.sheet_id = #{sheetId}</if>
+            <if test="questionId != null "> and t.question_id = #{questionId}</if>
+            <if test="answer != null  and answer != ''"> and t.answer like concat('%', #{answer}, '%')</if>
+            <if test="isCorrect != null and isCorrect != ''"> and t.is_correct = #{isCorrect}</if>
+            <if test="studentNo != null and studentNo != ''">
+                and (st.student_no like concat('%', #{studentNo}, '%') or st.real_name like concat('%', #{studentNo}, '%'))
+            </if>
+            <if test="examCourseId != null "> and se.exam_course_id = #{examCourseId}</if>
+            <if test="params.limitExamCourseIds != null">
+                and se.exam_course_id in
+                <foreach item="examCourseId" collection="params.limitExamCourseIds" open="(" separator="," close=")">
+                    #{examCourseId}
+                </foreach>
+            </if>
+            <if test="params.limitClassIds != null">
+                and (t.sheet_id in (
+                    select sh2.sheet_id from xd_answer_sheet sh2
+                    join xd_student st2 on st2.student_id = sh2.student_id
+                    where sh2.del_flag = '0' and st2.class_id in
+                    <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                        #{classId}
+                    </foreach>
+                ) or t.sheet_id in (
+                    select sh3.sheet_id from xd_answer_sheet sh3
+                    where sh3.del_flag = '0' and sh3.create_by = #{params.scopeUsername}
+                ))
+            </if>
+            and t.del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdAnswerDetailByDetailId" parameterType="Long" resultMap="XdAnswerDetailResult">
+        <include refid="selectXdAnswerDetailVo"/>
+        where t.detail_id = #{detailId}
+    </select>
+
+    <!-- 一个学生一张答题卡一行，聚合该科目的全部作答 -->
+    <select id="selectStudentAnswerSummary" parameterType="XdAnswerDetail" resultType="XdAnswerSummary">
+        select sh.sheet_id as sheetId,
+               sh.student_id as studentId,
+               st.student_no as studentNo,
+               st.real_name as studentName,
+               c.class_name as className,
+               se.exam_course_id as examCourseId,
+               e.exam_name as examName,
+               co.course_name as courseName,
+               count(t.detail_id) as answerCount,
+               sum(case when t.is_correct = '1' then 1 else 0 end) as correctCount,
+               ifnull(sum(t.score), 0) as totalScore,
+               group_concat(concat(ifnull(q.question_no, '?'), ':', ifnull(nullif(t.answer, ''), '未答')) order by q.question_no + 0 separator '  ') as answerSummary
+        from xd_answer_detail t
+        join xd_answer_sheet sh on sh.sheet_id = t.sheet_id and sh.del_flag = '0'
+        left join xd_student st on st.student_id = sh.student_id
+        left join xd_class c on c.class_id = st.class_id
+        left join xd_question q on q.question_id = t.question_id
+        left join xd_student_exam se on se.stu_exam_id = sh.stu_exam_id
+        left join xd_exam_course ec on ec.exam_course_id = se.exam_course_id
+        left join xd_exam e on e.exam_id = ec.exam_id
+        left join xd_course co on co.course_id = ec.course_id
+        <where>
+            t.del_flag = '0'
+            <if test="sheetId != null "> and t.sheet_id = #{sheetId}</if>
+            <if test="studentNo != null and studentNo != ''">
+                and (st.student_no like concat('%', #{studentNo}, '%') or st.real_name like concat('%', #{studentNo}, '%'))
+            </if>
+            <if test="examCourseId != null "> and se.exam_course_id = #{examCourseId}</if>
+            <if test="params.limitExamCourseIds != null">
+                and se.exam_course_id in
+                <foreach item="examCourseId" collection="params.limitExamCourseIds" open="(" separator="," close=")">
+                    #{examCourseId}
+                </foreach>
+            </if>
+            <if test="params.limitClassIds != null">
+                and (st.class_id in
+                <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                    #{classId}
+                </foreach>
+                or sh.create_by = #{params.scopeUsername})
+            </if>
+        </where>
+        group by sh.sheet_id, sh.student_id, st.student_no, st.real_name, c.class_name,
+                 se.exam_course_id, e.exam_name, co.course_name
+        order by st.student_no, sh.sheet_id
+    </select>
+
+    <insert id="insertXdAnswerDetail" parameterType="XdAnswerDetail" useGeneratedKeys="true" keyProperty="detailId">
+        insert into xd_answer_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sheetId != null">sheet_id,</if>
+            <if test="questionId != null">question_id,</if>
+            <if test="answer != null ">answer,</if>
+            <if test="isCorrect != null ">is_correct,</if>
+            <if test="score != null">score,</if>
+            <if test="confidence != null">confidence,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sheetId != null">#{sheetId},</if>
+            <if test="questionId != null">#{questionId},</if>
+            <if test="answer != null ">#{answer},</if>
+            <if test="isCorrect != null ">#{isCorrect},</if>
+            <if test="score != null">#{score},</if>
+            <if test="confidence != null">#{confidence},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdAnswerDetail" parameterType="XdAnswerDetail">
+        update xd_answer_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sheetId != null">sheet_id = #{sheetId},</if>
+            <if test="questionId != null">question_id = #{questionId},</if>
+            <if test="answer != null ">answer = #{answer},</if>
+            <if test="isCorrect != null ">is_correct = #{isCorrect},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="confidence != null">confidence = #{confidence},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where detail_id = #{detailId}
+    </update>
+
+    <delete id="deleteXdAnswerDetailByDetailId" parameterType="Long">
+        update xd_answer_detail set del_flag = '2' where detail_id = #{detailId}
+    </delete>
+
+    <delete id="deleteXdAnswerDetailByDetailIds" parameterType="String">
+        update xd_answer_detail set del_flag = '2' where detail_id in 
+        <foreach item="detailId" collection="array" open="(" separator="," close=")">
+            #{detailId}
+        </foreach>
+    </delete>
+
+    <!-- 正答率统计的公共关联与过滤条件 -->
+    <sql id="rateFromWhere">
+        from xd_answer_detail t
+        join xd_answer_sheet sh on sh.sheet_id = t.sheet_id and sh.del_flag = '0'
+        join xd_student_exam se on se.stu_exam_id = sh.stu_exam_id and se.del_flag = '0'
+        join xd_question q on q.question_id = t.question_id and q.del_flag = '0'
+        where t.del_flag = '0'
+        and se.exam_course_id = #{params.examCourseId}
+        <if test="params.limitClassIds != null">
+            and sh.student_id in (
+                select st.student_id from xd_student st where st.class_id in
+                <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                    #{classId}
+                </foreach>
+            )
+        </if>
+    </sql>
+
+    <select id="selectQuestionRateList" parameterType="XdAnswerDetail" resultType="com.ruoyi.grading.domain.XdAnswerRateStat">
+        select q.question_id as questionId,
+               q.question_no as questionNo,
+               q.question_type as questionType,
+               q.answer as standardAnswer,
+               q.score as fullScore,
+               count(t.detail_id) as totalCount,
+               sum(case when t.is_correct = '1' then 1 else 0 end) as correctCount
+        <include refid="rateFromWhere"/>
+        group by q.question_id, q.question_no, q.question_type, q.answer, q.score, q.order_num
+        order by q.order_num, q.question_no
+    </select>
+
+    <select id="selectOptionDistribution" parameterType="XdAnswerDetail" resultType="java.util.LinkedHashMap">
+        select t.question_id as questionId,
+               t.answer as answerValue,
+               count(t.detail_id) as answerCount
+        <include refid="rateFromWhere"/>
+        and q.question_type in ('1', '2')
+        and t.answer is not null and t.answer != ''
+        group by t.question_id, t.answer
+        order by t.question_id, t.answer
+    </select>
+
+    <select id="countAnsweredStudents" parameterType="XdAnswerDetail" resultType="int">
+        select count(distinct sh.student_id)
+        <include refid="rateFromWhere"/>
+    </select>
+</mapper>

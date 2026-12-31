@@ -1,0 +1,294 @@
+// cover some element-ui styles
+
+.el-breadcrumb__inner,
+.el-breadcrumb__inner a {
+  font-weight: 400 !important;
+}
+
+.el-upload {
+  input[type="file"] {
+    display: none !important;
+  }
+}
+
+.el-upload__input {
+  display: none;
+}
+
+.cell {
+  .el-tag {
+    margin-right: 0px;
+  }
+}
+
+.small-padding {
+  .cell {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+}
+
+.fixed-width {
+  .el-button--mini {
+    padding: 7px 10px;
+    width: 60px;
+  }
+}
+
+.status-col {
+  .cell {
+    padding: 0 10px;
+    text-align: center;
+
+    .el-tag {
+      margin-right: 0px;
+    }
+  }
+}
+
+// to fixed https://github.com/ElemeFE/element/issues/2461
+.el-dialog {
+  transform: none;
+  left: 0;
+  position: relative;
+  margin: 0 auto;
+}
+
+// ===== el-drawer 底部按钮区样式 =====
+.el-drawer__body > .drawer-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 24px;
+  text-align: right;
+  border-top: 1px solid #f0f0f0;
+  background: #fff;
+  z-index: 1;
+}
+
+.el-drawer__body {
+  padding-bottom: 56px;
+}
+
+// refine element ui upload
+.upload-container {
+  .el-upload {
+    width: 100%;
+
+    .el-upload-dragger {
+      width: 100%;
+      height: 200px;
+    }
+  }
+}
+
+// dropdown
+.el-dropdown-menu {
+  a {
+    display: block
+  }
+}
+
+// fix date-picker ui bug in filter-item
+.el-range-editor.el-input__inner {
+  display: inline-flex !important;
+}
+
+// to fix el-date-picker css style
+.el-range-separator {
+  box-sizing: content-box;
+}
+
+// 确保日期/时间选择器图标始终可见
+.el-date-editor .el-input__prefix,
+.el-date-editor .el-input__suffix {
+  display: flex !important;
+  align-items: center;
+}
+.el-date-editor .el-input__icon,
+.el-date-editor .el-icon-time,
+.el-date-editor .el-icon-date {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+
+.el-menu--collapse
+  > div
+  > .el-submenu
+  > .el-submenu__title
+  .el-submenu__icon-arrow {
+  display: none;
+}
+
+// ===== 全局表单标签右对齐修复（同时适用于新增和修改弹窗）=====
+
+// 1. 所有弹窗内表单标签强制右对齐、不换行
+.el-dialog__body .el-form-item__label,
+.el-drawer__body .el-form-item__label {
+  text-align: right !important;
+  white-space: nowrap !important;
+  padding-right: 12px !important;
+  font-size: 13px !important;
+}
+
+// 2. 表单项使用 flex 布局，标签和内容同行显示
+//    （scan-param-form 为扫描参数表单，保持 el-form 的 inline 紧凑布局，见规则 11）
+.el-dialog__body .el-form-item:not(.scan-param-form .el-form-item),
+.el-drawer__body .el-form-item:not(.scan-param-form .el-form-item) {
+  display: flex !important;
+  align-items: flex-start !important;
+}
+
+.el-dialog__body .el-form-item__label,
+.el-drawer__body .el-form-item__label {
+  float: none !important;
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 13px !important;
+}
+
+.el-dialog__body .el-form-item__content,
+.el-drawer__body .el-form-item__content {
+  flex: 1 !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  line-height: 32px !important;
+  font-size: 13px !important;
+}
+
+// 3. 单选按钮组、复选框组不换行
+.el-radio-group,
+.el-checkbox-group {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+
+// 4. 状态选择器等下拉框宽度铺满（scan-param-form 内的下拉使用自身固定宽度）
+.el-dialog__body .el-select:not(.scan-param-form .el-select),
+.el-drawer__body .el-select:not(.scan-param-form .el-select) {
+  width: 100% !important;
+}
+
+// 5. 查询表单标签也右对齐
+.el-form--inline .el-form-item__label {
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+
+// 6. 高优先级覆盖：所有 el-form 标签右对齐（兜底）
+.el-form-item__label {
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+
+// 7. 消除弹窗内表单标签左侧多余空格（el-row gutter 导致的 padding）
+.el-dialog__body .el-form .el-row,
+.el-drawer__body .el-form .el-row {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+// 各列保留相同的 gutter 内边距，避免首列输入框向左偏移
+
+// 8. 弹窗内容区域内边距收紧，减少标签左侧间距
+.el-dialog__body {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+
+// 9. 抽屉表单输入框字体收窄
+.el-drawer__body .el-input__inner,
+.el-drawer__body .el-textarea__inner {
+  font-size: 13px !important;
+}
+
+// 10. 抽屉表单标签宽度收窄（100px → 88px）
+.el-drawer__body .el-form-item__label {
+  flex: 0 0 88px !important;
+  padding-right: 8px !important;
+}
+
+// 11. 抽屉表单响应式栅格：窄抽屉时两列自动变单列，避免内容换行
+.el-drawer__body .el-form .el-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.el-drawer__body .el-form .el-col-12 {
+  flex: 0 0 50%;
+  min-width: 255px;
+}
+
+// 12. 扫描参数表单（answerSheet 扫描弹窗）：恢复 el-form inline 紧凑单行布局
+.el-dialog__body .scan-param-form .el-form-item {
+  display: inline-block !important;
+  margin-right: 18px !important;
+  margin-bottom: 14px !important;
+}
+.el-dialog__body .scan-param-form .el-form-item__content {
+  flex: none;
+  line-height: 32px !important;
+}
+.el-dialog__body .scan-param-form .el-select {
+  width: auto;
+}
+.scan-param-form .scan-empty-tip {
+  padding: 10px 0;
+  margin: 0;
+  text-align: center;
+  color: #909399;
+  font-size: 12px;
+}
+
+// 扫描答题卡等竖长图：大图预览必须完整可见。
+// el-image 预览器点击图片会切到「原始尺寸」，此时内联样式不再限制宽高，
+// A4 竖图（如 1653×2338）会按原始像素铺开、上下被视口裁掉，看起来像扫描不完整，
+// 因此这里强制约束在视口内（缩放仍由 transform 生效）。
+.el-image-viewer__img {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+}
+
+// ===== 详情页表格化布局 =====
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 16px;
+
+  td {
+    padding: 8px 12px;
+    border: 1px solid #ebeef5;
+    line-height: 1.6;
+    vertical-align: top;
+  }
+
+  .detail-label {
+    width: 100px;
+    background: #fafafa;
+    color: #606266;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .detail-value {
+    color: #303133;
+    word-break: break-all;
+  }
+
+  .detail-section-header {
+    th {
+      background: #f0f5ff;
+      color: #303133;
+      font-weight: 600;
+      font-size: 13px;
+      text-align: left;
+      padding: 8px 12px;
+    }
+  }
+}

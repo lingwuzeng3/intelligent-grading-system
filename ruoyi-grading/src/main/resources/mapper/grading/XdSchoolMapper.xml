@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdSchoolMapper">
+    
+    <resultMap type="XdSchool" id="XdSchoolResult">
+        <result property="schoolId"    column="school_id"    />
+        <result property="schoolName"    column="school_name"    />
+        <result property="schoolCode"    column="school_code"    />
+        <result property="type"    column="type"    />
+        <result property="address"    column="address"    />
+        <result property="principal"    column="principal"    />
+        <result property="phone"    column="phone"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectXdSchoolVo">
+        select school_id, school_name, school_code, type, address, principal, phone, status, del_flag, create_by, create_time, update_by, update_time, remark from xd_school
+    </sql>
+
+    <select id="selectXdSchoolList" parameterType="XdSchool" resultMap="XdSchoolResult">
+        <include refid="selectXdSchoolVo"/>
+        <where>  
+            <if test="schoolName != null  and schoolName != ''"> and school_name like concat('%', #{schoolName}, '%')</if>
+            <if test="schoolCode != null  and schoolCode != ''"> and school_code = #{schoolCode}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="principal != null  and principal != ''"> and principal = #{principal}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectXdSchoolBySchoolId" parameterType="Long" resultMap="XdSchoolResult">
+        <include refid="selectXdSchoolVo"/>
+        where school_id = #{schoolId}
+    </select>
+
+    <select id="selectXdSchoolBySchoolName" parameterType="String" resultMap="XdSchoolResult">
+        <include refid="selectXdSchoolVo"/>
+        where school_name = #{schoolName} and del_flag = '0' limit 1
+    </select>
+
+    <insert id="insertXdSchool" parameterType="XdSchool">
+        insert into xd_school
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="schoolId != null">school_id,</if>
+            <if test="schoolName != null and schoolName != ''">school_name,</if>
+            <if test="schoolCode != null">school_code,</if>
+            <if test="type != null">type,</if>
+            <if test="address != null">address,</if>
+            <if test="principal != null">principal,</if>
+            <if test="phone != null">phone,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="schoolId != null">#{schoolId},</if>
+            <if test="schoolName != null and schoolName != ''">#{schoolName},</if>
+            <if test="schoolCode != null">#{schoolCode},</if>
+            <if test="type != null">#{type},</if>
+            <if test="address != null">#{address},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdSchool" parameterType="XdSchool">
+        update xd_school
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="schoolName != null and schoolName != ''">school_name = #{schoolName},</if>
+            <if test="schoolCode != null">school_code = #{schoolCode},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where school_id = #{schoolId}
+    </update>
+
+    <delete id="deleteXdSchoolBySchoolId" parameterType="Long">
+        delete from xd_school where school_id = #{schoolId}
+    </delete>
+
+    <delete id="deleteXdSchoolBySchoolIds" parameterType="String">
+        delete from xd_school where school_id in 
+        <foreach item="schoolId" collection="array" open="(" separator="," close=")">
+            #{schoolId}
+        </foreach>
+    </delete>
+</mapper>

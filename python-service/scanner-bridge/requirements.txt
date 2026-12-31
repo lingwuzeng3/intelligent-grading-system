@@ -1,0 +1,9 @@
+# 扫描仪桥接服务依赖（Python 3.9+）
+websockets>=12
+pywin32>=306
+# TWAIN 扫描仪取图后把 DIB 转 JPEG
+pillow>=10
+
+# 仅高拍仪 / 摄像头模式需要（WIA 扫描仪模式不需要）：
+# opencv-python>=4.8
+# pygrabber>=0.2

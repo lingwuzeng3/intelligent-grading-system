@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdAnswerSheetMapper">
+    
+    <resultMap type="XdAnswerSheet" id="XdAnswerSheetResult">
+        <result property="sheetId"    column="sheet_id"    />
+        <result property="stuExamId"    column="stu_exam_id"    />
+        <result property="examCourseName" column="exam_course_name" />
+        <result property="studentId"    column="student_id"    />
+        <result property="anonNo" column="anon_no" />
+        <result property="studentNo" column="student_no" />
+        <result property="studentName" column="student_name" />
+        <result property="paperName" column="paper_name" />
+        <result property="className" column="class_name" />
+        <result property="objectiveScore" column="objective_score" />
+        <result property="totalScore" column="total_score" />
+        <result property="scanStatus"    column="scan_status"    />
+        <result property="abnormalType"    column="abnormal_type"    />
+        <result property="abnormalRemark"    column="abnormal_remark"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="imageCount"    column="image_count"    />
+        <result property="scanTime"    column="scan_time"    />
+        <result property="scanUser"    column="scan_user"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdAnswerSheetVo">
+        select t.sheet_id, t.stu_exam_id, t.student_id, t.anon_no, t.scan_status, t.abnormal_type, t.abnormal_remark, t.image_url, t.image_count, t.scan_time, t.scan_user, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select st.student_no from xd_student st where st.student_id = t.student_id) as student_no, (select st.real_name from xd_student st where st.student_id = t.student_id) as student_name, (select p.paper_name from xd_paper p where p.exam_course_id = (select se.exam_course_id from xd_student_exam se where se.stu_exam_id = t.stu_exam_id) and p.del_flag = '0' limit 1) as paper_name, (select c.class_name from xd_class c where c.class_id = (select st.class_id from xd_student st where st.student_id = t.student_id) limit 1) as class_name, (select ifnull(sum(d.score), 0) from xd_answer_detail d where d.sheet_id = t.sheet_id and d.del_flag = '0') as objective_score, (select es.total_score from xd_exam_score es where es.student_id = t.student_id and es.del_flag = '0' and es.exam_course_id = (select se2.exam_course_id from xd_student_exam se2 where se2.stu_exam_id = t.stu_exam_id) limit 1) as total_score, (select concat(e.exam_name, '-', c.course_name) from xd_student_exam se left join xd_exam_course ec on ec.exam_course_id = se.exam_course_id left join xd_exam e on e.exam_id = ec.exam_id left join xd_course c on c.course_id = ec.course_id where se.stu_exam_id = t.stu_exam_id) as exam_course_name from xd_answer_sheet t
+    </sql>
+
+    <select id="selectXdAnswerSheetList" parameterType="XdAnswerSheet" resultMap="XdAnswerSheetResult">
+        <include refid="selectXdAnswerSheetVo"/>
+        <where>  
+            <if test="stuExamId != null "> and stu_exam_id = #{stuExamId}</if>
+            <if test="studentId != null "> and student_id = #{studentId}</if>
+            <if test="examCourseId != null ">
+                and exists (select 1 from xd_student_exam se where se.stu_exam_id = t.stu_exam_id and se.exam_course_id = #{examCourseId})
+            </if>
+            <if test="paperId != null ">
+                and exists (select 1 from xd_student_exam se inner join xd_paper p on p.exam_course_id = se.exam_course_id and p.del_flag = '0' where se.stu_exam_id = t.stu_exam_id and p.paper_id = #{paperId})
+            </if>
+            <if test="classId != null ">
+                and exists (select 1 from xd_student st where st.student_id = t.student_id and st.class_id = #{classId})
+            </if>
+            <if test="scanStatus != null and scanStatus != ''"> and scan_status = #{scanStatus}</if>
+            <if test="abnormalType != null and abnormalType != ''"> and abnormal_type = #{abnormalType}</if>
+            <if test="imageUrl != null and imageUrl != ''"> and image_url = #{imageUrl}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(scan_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(scan_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="scanUser != null and scanUser != ''"> and scan_user = #{scanUser}</if>
+            <if test="params.limitClassIds != null">
+                and (t.student_id in (
+                    select student_id from xd_student where class_id in
+                    <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                        #{classId}
+                    </foreach>
+                ) or t.create_by = #{params.scopeUsername})
+            </if>
+            and del_flag = '0'
+        </where>
+        order by scan_time desc, sheet_id desc
+    </select>
+
+    <select id="selectXdAnswerSheetBySheetId" parameterType="Long" resultMap="XdAnswerSheetResult">
+        <include refid="selectXdAnswerSheetVo"/>
+        where sheet_id = #{sheetId}
+    </select>
+
+    <insert id="insertXdAnswerSheet" parameterType="XdAnswerSheet" useGeneratedKeys="true" keyProperty="sheetId">
+        insert into xd_answer_sheet
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="stuExamId != null">stu_exam_id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="anonNo != null and anonNo != ''">anon_no,</if>
+            <if test="scanStatus != null and scanStatus != ''">scan_status,</if>
+            <if test="abnormalType != null and abnormalType != ''">abnormal_type,</if>
+            <if test="abnormalRemark != null ">abnormal_remark,</if>
+            <if test="imageUrl != null ">image_url,</if>
+            <if test="imageCount != null">image_count,</if>
+            <if test="scanTime != null">scan_time,</if>
+            <if test="scanUser != null ">scan_user,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="stuExamId != null">#{stuExamId},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="anonNo != null and anonNo != ''">#{anonNo},</if>
+            <if test="scanStatus != null and scanStatus != ''">#{scanStatus},</if>
+            <if test="abnormalType != null and abnormalType != ''">#{abnormalType},</if>
+            <if test="abnormalRemark != null ">#{abnormalRemark},</if>
+            <if test="imageUrl != null ">#{imageUrl},</if>
+            <if test="imageCount != null">#{imageCount},</if>
+            <if test="scanTime != null">#{scanTime},</if>
+            <if test="scanUser != null ">#{scanUser},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdAnswerSheet" parameterType="XdAnswerSheet">
+        update xd_answer_sheet
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="stuExamId != null">stu_exam_id = #{stuExamId},</if>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="anonNo != null and anonNo != ''">anon_no = #{anonNo},</if>
+            <if test="scanStatus != null and scanStatus != ''">scan_status = #{scanStatus},</if>
+            <if test="abnormalType != null and abnormalType != ''">abnormal_type = #{abnormalType},</if>
+            <if test="abnormalRemark != null ">abnormal_remark = #{abnormalRemark},</if>
+            <if test="imageUrl != null ">image_url = #{imageUrl},</if>
+            <if test="imageCount != null">image_count = #{imageCount},</if>
+            <if test="scanTime != null">scan_time = #{scanTime},</if>
+            <if test="scanUser != null ">scan_user = #{scanUser},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where sheet_id = #{sheetId}
+    </update>
+
+    <delete id="deleteXdAnswerSheetBySheetId" parameterType="Long">
+        update xd_answer_sheet set del_flag = '2' where sheet_id = #{sheetId}
+    </delete>
+
+    <delete id="deleteXdAnswerSheetBySheetIds" parameterType="String">
+        update xd_answer_sheet set del_flag = '2' where sheet_id in 
+        <foreach item="sheetId" collection="array" open="(" separator="," close=")">
+            #{sheetId}
+        </foreach>
+    </delete>
+
+    <!-- 可阅卷答题卡：已扫描成功且无异常 -->
+    <select id="selectReviewableSheetsByExamCourseId" parameterType="Long" resultMap="XdAnswerSheetResult">
+        select t.sheet_id, t.stu_exam_id, t.student_id, t.scan_status, t.abnormal_type
+        from xd_answer_sheet t
+        inner join xd_student_exam se on se.stu_exam_id = t.stu_exam_id and se.del_flag = '0'
+        where se.exam_course_id = #{examCourseId}
+          and t.del_flag = '0'
+          and t.scan_status = '1'
+          and (t.abnormal_type is null or t.abnormal_type = '' or t.abnormal_type = '0')
+        order by t.sheet_id
+    </select>
+
+    <!-- 异常答题卡：未匹配学生 / 识别失败 或 有异常标记 -->
+    <select id="selectFailedSheets" resultMap="XdAnswerSheetResult">
+        select t.sheet_id, t.stu_exam_id, t.student_id, t.scan_status, t.abnormal_type, t.abnormal_remark,
+               t.image_url, t.image_count, t.scan_time, t.scan_user, t.del_flag, t.create_time
+        from xd_answer_sheet t
+        left join xd_student_exam se on se.stu_exam_id = t.stu_exam_id and se.del_flag = '0'
+        where t.del_flag = '0'
+          and (t.student_id is null
+               or t.scan_status = '2'
+               or (t.abnormal_type is not null and t.abnormal_type &lt;&gt; '' and t.abnormal_type &lt;&gt; '0'))
+        <if test="examCourseId != null">
+            and se.exam_course_id = #{examCourseId}
+        </if>
+        <if test="failedType != null and failedType == 'unmatched'">
+            and t.student_id is null
+        </if>
+        <if test="failedType != null and failedType == 'abnormal'">
+            and (t.scan_status = '2'
+                 or (t.abnormal_type is not null and t.abnormal_type &lt;&gt; '' and t.abnormal_type &lt;&gt; '0'))
+        </if>
+        <if test="limitClassIds != null and limitClassIds.size() > 0">
+            and (t.student_id in (select st.student_id from xd_student st where st.class_id in
+                 <foreach collection="limitClassIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>)
+                 or t.create_by = #{scopeUsername})
+        </if>
+        order by t.sheet_id desc
+    </select>
+
+    <!-- 阅卷工作台统计：待识别（已扫描但无任何识别/评分记录） / 识别失败 / 未匹配学生 -->
+    <select id="selectWorkbenchSheetStats" resultType="java.util.Map">
+        select
+            (select count(*) from xd_answer_sheet t
+             where t.del_flag = '0' and t.scan_status = '1'
+               and not exists (select 1 from xd_answer_detail d where d.sheet_id = t.sheet_id and d.del_flag = '0')
+               and not exists (select 1 from xd_subjective_score ss where ss.sheet_id = t.sheet_id and ss.del_flag = '0')
+             <if test="limitClassIds != null and limitClassIds.size() > 0">
+                 and t.student_id in (select st.student_id from xd_student st where st.class_id in
+                 <foreach collection="limitClassIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>)
+             </if>
+            ) as pendingRecognize,
+            (select count(*) from xd_answer_sheet t
+             where t.del_flag = '0' and t.scan_status = '2'
+             <if test="limitClassIds != null and limitClassIds.size() > 0">
+                 and t.student_id in (select st.student_id from xd_student st where st.class_id in
+                 <foreach collection="limitClassIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>)
+             </if>
+            ) as recognizeFailed,
+            (select count(*) from xd_answer_sheet t
+             where t.del_flag = '0' and t.student_id is null
+            ) as unmatched
+    </select>
+</mapper>

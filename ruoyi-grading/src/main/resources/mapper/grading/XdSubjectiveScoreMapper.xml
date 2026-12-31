@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdSubjectiveScoreMapper">
+    
+    <resultMap type="XdSubjectiveScore" id="XdSubjectiveScoreResult">
+        <result property="subjectiveId"    column="subjective_id"    />
+        <result property="sheetId"    column="sheet_id"    />
+        <result property="studentNo" column="student_no" />
+        <result property="questionId"    column="question_id"    />
+        <result property="questionNo" column="question_no" />
+        <result property="finalScore"    column="final_score"    />
+        <result property="aiScore"    column="ai_score"    />
+        <result property="teacherScore"    column="teacher_score"    />
+        <result property="aiSuggest"    column="ai_suggest"    />
+        <result property="reviewStatus"    column="review_status"    />
+        <result property="reviewerId"    column="reviewer_id"    />
+        <result property="reviewerName" column="reviewer_name" />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdSubjectiveScoreVo">
+        select t.subjective_id, t.sheet_id, t.question_id, t.final_score, t.ai_score, t.teacher_score, t.ai_suggest, t.review_status, t.reviewer_id, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select st.student_no from xd_answer_sheet sh left join xd_student st on st.student_id = sh.student_id where sh.sheet_id = t.sheet_id) as student_no, (select q.question_no from xd_question q where q.question_id = t.question_id) as question_no, (select u.nick_name from sys_user u where u.user_id = t.reviewer_id) as reviewer_name from xd_subjective_score t
+    </sql>
+
+    <select id="selectXdSubjectiveScoreList" parameterType="XdSubjectiveScore" resultMap="XdSubjectiveScoreResult">
+        <include refid="selectXdSubjectiveScoreVo"/>
+        <where>  
+            <if test="sheetId != null "> and sheet_id = #{sheetId}</if>
+            <if test="questionId != null "> and question_id = #{questionId}</if>
+            <if test="aiSuggest != null and aiSuggest != ''"> and ai_suggest = #{aiSuggest}</if>
+            <if test="reviewStatus != null and reviewStatus != ''"> and review_status = #{reviewStatus}</if>
+            <if test="reviewerId != null "> and reviewer_id = #{reviewerId}</if>
+            <if test="params.limitClassIds != null">
+                and t.sheet_id in (
+                    select sh.sheet_id from xd_answer_sheet sh
+                    join xd_student st on st.student_id = sh.student_id
+                    where sh.del_flag = '0' and st.class_id in
+                    <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                        #{classId}
+                    </foreach>
+                )
+            </if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdSubjectiveScoreBySubjectiveId" parameterType="Long" resultMap="XdSubjectiveScoreResult">
+        <include refid="selectXdSubjectiveScoreVo"/>
+        where subjective_id = #{subjectiveId}
+    </select>
+
+    <insert id="insertXdSubjectiveScore" parameterType="XdSubjectiveScore" useGeneratedKeys="true" keyProperty="subjectiveId">
+        insert into xd_subjective_score
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sheetId != null">sheet_id,</if>
+            <if test="questionId != null">question_id,</if>
+            <if test="finalScore != null">final_score,</if>
+            <if test="aiScore != null">ai_score,</if>
+            <if test="teacherScore != null">teacher_score,</if>
+            <if test="aiSuggest != null ">ai_suggest,</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status,</if>
+            <if test="reviewerId != null">reviewer_id,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sheetId != null">#{sheetId},</if>
+            <if test="questionId != null">#{questionId},</if>
+            <if test="finalScore != null">#{finalScore},</if>
+            <if test="aiScore != null">#{aiScore},</if>
+            <if test="teacherScore != null">#{teacherScore},</if>
+            <if test="aiSuggest != null ">#{aiSuggest},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">#{reviewStatus},</if>
+            <if test="reviewerId != null">#{reviewerId},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdSubjectiveScore" parameterType="XdSubjectiveScore">
+        update xd_subjective_score
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sheetId != null">sheet_id = #{sheetId},</if>
+            <if test="questionId != null">question_id = #{questionId},</if>
+            <if test="finalScore != null">final_score = #{finalScore},</if>
+            <if test="aiScore != null">ai_score = #{aiScore},</if>
+            <if test="teacherScore != null">teacher_score = #{teacherScore},</if>
+            <if test="aiSuggest != null ">ai_suggest = #{aiSuggest},</if>
+            <if test="reviewStatus != null and reviewStatus != ''">review_status = #{reviewStatus},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where subjective_id = #{subjectiveId}
+    </update>
+
+    <delete id="deleteXdSubjectiveScoreBySubjectiveId" parameterType="Long">
+        update xd_subjective_score set del_flag = '2' where subjective_id = #{subjectiveId}
+    </delete>
+
+    <delete id="deleteXdSubjectiveScoreBySubjectiveIds" parameterType="String">
+        update xd_subjective_score set del_flag = '2' where subjective_id in 
+        <foreach item="subjectiveId" collection="array" open="(" separator="," close=")">
+            #{subjectiveId}
+        </foreach>
+    </delete>
+
+    <!-- 待教师确认的主观题数：AI 已给建议分且尚未确认最终分 -->
+    <select id="countPendingConfirm" resultType="int">
+        select count(*) from xd_subjective_score s
+        inner join xd_answer_sheet sh on sh.sheet_id = s.sheet_id and sh.del_flag = '0'
+        where s.del_flag = '0'
+          and s.review_status = '1'
+          and s.final_score is null
+        <if test="limitClassIds != null and limitClassIds.size() > 0">
+            and sh.student_id in (select st.student_id from xd_student st where st.class_id in
+            <foreach collection="limitClassIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>)
+        </if>
+    </select>
+</mapper>

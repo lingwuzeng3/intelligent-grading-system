@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdStudentExamMapper">
+    
+    <resultMap type="XdStudentExam" id="XdStudentExamResult">
+        <result property="stuExamId"    column="stu_exam_id"    />
+        <result property="examCourseId"    column="exam_course_id"    />
+        <result property="examCourseName" column="exam_course_name" />
+        <result property="studentId"    column="student_id"    />
+        <result property="studentNo" column="student_no" />
+        <result property="studentName" column="student_name" />
+        <result property="seatNo"    column="seat_no"    />
+        <result property="examStatus"    column="exam_status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdStudentExamVo">
+        select t.stu_exam_id, t.exam_course_id, t.student_id, t.seat_no, t.exam_status, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select concat(e.exam_name, '-', c.course_name) from xd_exam_course ec left join xd_exam e on e.exam_id = ec.exam_id left join xd_course c on c.course_id = ec.course_id where ec.exam_course_id = t.exam_course_id) as exam_course_name, (select st.student_no from xd_student st where st.student_id = t.student_id) as student_no, (select st.real_name from xd_student st where st.student_id = t.student_id) as student_name from xd_student_exam t
+    </sql>
+
+    <select id="selectXdStudentExamList" parameterType="XdStudentExam" resultMap="XdStudentExamResult">
+        <include refid="selectXdStudentExamVo"/>
+        <where>  
+            <if test="examCourseId != null "> and exam_course_id = #{examCourseId}</if>
+            <if test="studentId != null "> and student_id = #{studentId}</if>
+            <if test="seatNo != null  and seatNo != ''"> and seat_no like concat('%', #{seatNo}, '%')</if>
+            <if test="examStatus != null and examStatus != ''"> and exam_status = #{examStatus}</if>
+            and del_flag = '0'
+        </where>
+        order by t.create_time desc, t.stu_exam_id desc
+    </select>
+
+    <select id="selectXdStudentExamByStuExamId" parameterType="Long" resultMap="XdStudentExamResult">
+        <include refid="selectXdStudentExamVo"/>
+        where stu_exam_id = #{stuExamId}
+    </select>
+
+    <insert id="insertXdStudentExam" parameterType="XdStudentExam" useGeneratedKeys="true" keyProperty="stuExamId">
+        insert into xd_student_exam
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="examCourseId != null">exam_course_id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="seatNo != null ">seat_no,</if>
+            <if test="examStatus != null ">exam_status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="examCourseId != null">#{examCourseId},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="seatNo != null ">#{seatNo},</if>
+            <if test="examStatus != null ">#{examStatus},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdStudentExam" parameterType="XdStudentExam">
+        update xd_student_exam
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="examCourseId != null">exam_course_id = #{examCourseId},</if>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="seatNo != null ">seat_no = #{seatNo},</if>
+            <if test="examStatus != null ">exam_status = #{examStatus},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where stu_exam_id = #{stuExamId}
+    </update>
+
+    <delete id="deleteXdStudentExamByStuExamId" parameterType="Long">
+        update xd_student_exam set del_flag = '2' where stu_exam_id = #{stuExamId}
+    </delete>
+
+    <delete id="deleteXdStudentExamByStuExamIds" parameterType="String">
+        update xd_student_exam set del_flag = '2' where stu_exam_id in 
+        <foreach item="stuExamId" collection="array" open="(" separator="," close=")">
+            #{stuExamId}
+        </foreach>
+    </delete>
+
+    <select id="selectAllByExamCourseId" parameterType="Long" resultMap="XdStudentExamResult">
+        select stu_exam_id, exam_course_id, student_id, seat_no, exam_status, del_flag, create_by, create_time, update_by, update_time
+        from xd_student_exam where exam_course_id = #{examCourseId}
+    </select>
+
+    <select id="selectClassIdsByExamCourseIds" resultType="java.lang.Long">
+        select distinct st.class_id
+        from xd_student_exam se
+        join xd_student st on st.student_id = se.student_id and st.del_flag = '0'
+        where se.del_flag = '0' and st.class_id is not null and se.exam_course_id in
+        <foreach item="examCourseId" collection="examCourseIds" open="(" separator="," close=")">
+            #{examCourseId}
+        </foreach>
+    </select>
+
+    <select id="selectExamCourseIdsByClassIds" resultType="java.lang.Long">
+        select distinct se.exam_course_id
+        from xd_student_exam se
+        join xd_student st on st.student_id = se.student_id and st.del_flag = '0'
+        where se.del_flag = '0' and se.exam_course_id is not null and st.class_id in
+        <foreach item="classId" collection="classIds" open="(" separator="," close=")">
+            #{classId}
+        </foreach>
+    </select>
+</mapper>

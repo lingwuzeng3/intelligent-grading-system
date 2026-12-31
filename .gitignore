@@ -1,0 +1,41 @@
+# Maven / Java build outputs
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Node / Frontend
+**/node_modules/
+ruoyi-ui/dist/
+RuoYi-App/unpackage/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local runtime tools & logs
+tools/redis/
+logs/
+*.log
+*.rdb
+*.aof
+
+# Local private configs (API keys / secrets)
+**/application-local.yml
+**/application-local.properties
+.env.local
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.~*
+~$*
+
+# Python cache
+**/__pycache__/
+*.pyc
+.venv/
+venv/

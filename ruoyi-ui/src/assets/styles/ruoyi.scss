@@ -1,0 +1,789 @@
+/**
+* 通用css样式布局处理
+* Copyright (c) 2019 ruoyi
+*/
+
+/** 基础通用 **/
+.pt5 {
+  padding-top: 5px;
+}
+
+.pr5 {
+  padding-right: 5px;
+}
+
+.pb5 {
+  padding-bottom: 5px;
+}
+
+.mt5 {
+  margin-top: 5px;
+}
+
+.mr5 {
+  margin-right: 5px;
+}
+
+.mb5 {
+  margin-bottom: 5px;
+}
+
+.mb8 {
+  margin-bottom: 8px;
+}
+
+.ml5 {
+  margin-left: 5px;
+}
+
+.mt10 {
+  margin-top: 10px;
+}
+
+.mr10 {
+  margin-right: 10px;
+}
+
+.mb10 {
+  margin-bottom: 10px;
+}
+.ml10 {
+	margin-left: 10px;
+}
+
+.mt20 {
+  margin-top: 20px;
+}
+
+.mr20 {
+  margin-right: 20px;
+}
+
+.mb20 {
+  margin-bottom: 20px;
+}
+.ml20 {
+	margin-left: 20px;
+}
+
+.h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 1.1;
+  color: inherit;
+}
+
+.el-message-box__status + .el-message-box__message{
+  word-break: break-word;
+}
+
+.el-dialog:not(.is-fullscreen) {
+  margin-top: 6vh !important;
+}
+
+.el-dialog__body {
+  padding: 8px 20px !important;
+}
+
+.el-dialog__wrapper.scrollbar .el-dialog .el-dialog__body {
+  overflow: auto;
+  overflow-x: hidden;
+  max-height: 70vh;
+  padding: 10px 20px 0;
+}
+
+.el-table {
+  .el-table__header-wrapper, .el-table__fixed-header-wrapper {
+    th {
+      word-break: break-word;
+      background-color: #f8f8f9;
+      color: #515a6e;
+      height: 40px;
+      font-size: 13px;
+    }
+  }
+
+  .el-table__body-wrapper {
+    .el-button [class*="el-icon-"] + span {
+      margin-left: 1px;
+    }
+  }
+}
+
+/** 表单布局 **/
+.form-header {
+  font-size: 15px;
+  color: #6379bb;
+  border-bottom: 1px solid #ddd;
+  margin: 8px 10px 25px 10px;
+  padding-bottom: 5px
+}
+
+/** 表格布局 **/
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* tree border */
+.tree-border {
+  margin-top: 5px;
+  border: 1px solid #e5e6e7;
+  background: #FFFFFF none;
+  border-radius: 4px;
+}
+
+/* horizontal el menu */
+.el-menu--horizontal .el-menu-item .svg-icon + span,
+.el-menu--horizontal .el-submenu__title .svg-icon + span {
+  margin-left: 3px;
+}
+
+.el-menu--horizontal .el-menu--popup {
+  min-width: 120px !important;
+}
+
+/* 侧边栏折叠时弹出的子菜单样式 - 深色科技风，与数字驾驶舱统一 */
+.el-menu--popup {
+  min-width: 180px !important;
+  background: linear-gradient(135deg, rgba(8, 26, 56, 0.98) 0%, rgba(12, 38, 72, 0.98) 100%) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(22, 217, 255, 0.35) !important;
+  box-shadow: 0 8px 32px rgba(0, 20, 60, 0.5), 0 0 20px rgba(22, 217, 255, 0.1) !important;
+  border-radius: 6px !important;
+  padding: 6px 0 !important;
+  z-index: 3000 !important;
+}
+
+.el-menu--popup .el-menu-item,
+.el-menu--popup .el-submenu__title {
+  color: #c8e6ff !important;
+  background: transparent !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 14px !important;
+  transition: all 0.2s ease !important;
+}
+
+.el-menu--popup .el-menu-item:hover,
+.el-menu--popup .el-submenu__title:hover {
+  background: linear-gradient(90deg, rgba(22, 217, 255, 0.18) 0%, rgba(22, 217, 255, 0.05) 100%) !important;
+  color: #16d9ff !important;
+  border-left: 3px solid #16d9ff !important;
+  padding-left: 13px !important;
+}
+
+@media (max-width: 768px) {
+  .pagination-container .el-pagination > .el-pagination__jump {
+    display: none !important;
+  }
+  .pagination-container .el-pagination > .el-pagination__sizes {
+    display: none !important;
+  }
+}
+
+.el-table .fixed-width .el-button--mini {
+  padding-left: 0;
+  padding-right: 0;
+  /* 不能写 width: inherit：.cell 撑满列宽后，按钮会继承整列宽度，
+     详情/修改/删除 就变成每个占一行、竖着排 */
+  width: auto;
+}
+
+/** 表格更多操作下拉样式 */
+.el-table .el-dropdown-link,.el-table .el-dropdown-selfdefine {
+	cursor: pointer;
+	margin-left: 5px;
+}
+
+.el-table .el-dropdown, .el-icon-arrow-down {
+  font-size: 12px;
+}
+
+.el-tree-node__content > .el-checkbox {
+  margin-right: 8px;
+}
+
+.list-group-striped > .list-group-item {
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.list-group {
+  padding-left: 0px;
+  list-style: none;
+}
+
+.list-group-item {
+  border-bottom: 1px solid #e7eaec;
+  border-top: 1px solid #e7eaec;
+  margin-bottom: -1px;
+  padding: 11px 0px;
+  font-size: 13px;
+}
+
+.pull-right {
+  float: right !important;
+}
+
+.el-card__header {
+  padding: 14px 15px 7px;
+  min-height: 40px;
+}
+
+.el-card__body {
+  padding: 15px 20px 20px 20px;
+}
+
+.card-box {
+  margin-bottom: 10px;
+}
+
+/* button color */
+.el-button--cyan.is-active,
+.el-button--cyan:active {
+  background: #20B2AA;
+  border-color: #20B2AA;
+  color: #FFFFFF;
+}
+
+.el-button--cyan:focus,
+.el-button--cyan:hover {
+  background: #48D1CC;
+  border-color: #48D1CC;
+  color: #FFFFFF;
+}
+
+.el-button--cyan {
+  background-color: #20B2AA;
+  border-color: #20B2AA;
+  color: #FFFFFF;
+}
+
+/** 详细卡片样式 */
+.detail-drawer {
+  .el-drawer__header {
+    margin-bottom: 6px;
+    padding: 8px 12px 6px;
+    font-size: 15px;
+    color: #303133;
+    background: #f8f8f8;
+  }
+  .section-header {
+    font-size: 15px;
+    color: #6379bb;
+    border-bottom: 1px solid #ddd;
+    margin: 12px 0 16px 0;
+    padding-bottom: 8px;
+  }
+  .drawer-content {
+    padding: 0 20px 20px 20px;
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 8px 0;
+      min-height: 40px;
+    }
+    .info-label {
+      flex-shrink: 0;
+      width: 200px;
+      color: #606266;
+      font-size: 13px;
+      line-height: 1.6;
+      padding-top: 4px;
+      text-align: right;
+      margin-right: 14px;
+    }
+    .info-value {
+      flex: 1;
+      color: #303133;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.6;
+      word-break: break-all;
+      padding-top: 4px;
+      min-height: 1.6em;
+      &.plaintext {
+        border-bottom: 1px dashed #dde1e6;
+      }
+    }
+  }
+}
+
+.detail-wrap { padding: 0 4px; }
+
+.detail-card {
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.detail-card-title {
+  background: #f7f9fb;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 1px solid #ebeef5;
+}
+.detail-card-title i { margin-right: 5px; color: #409EFF; }
+
+.detail-row { padding: 0 8px; }
+
+.detail-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 8px;
+  font-size: 13px;
+  border-bottom: 1px solid #f5f7fa;
+}
+.detail-item:last-child { border-bottom: none; }
+
+.detail-label {
+  flex-shrink: 0;
+  width: 72px;
+  color: #909399;
+  margin-right: 12px;
+}
+.detail-value { color: #303133; flex: 1; word-break: break-all; }
+.detail-location { color: #999; font-size: 12px; }
+
+.method-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.mono { font-family: Consolas, 'SFMono-Regular', monospace; font-size: 12px; }
+.code-body { padding: 14px; }
+.code-wrap {
+  background: #f7f9fb;
+  border: 1px solid #e8ecf0;
+  border-radius: 4px;
+  overflow: hidden;
+  max-height: 260px;
+  position: relative;
+}
+.code-action {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+}
+.code-action .el-button { 
+  height: 24px; 
+  font-size: 12px; 
+  padding: 4px 8px; 
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #dcdcdc;
+}
+.code-action .el-button:hover { 
+  background: #ffffff;
+  border-color: #409EFF;
+}
+.code-pre {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  font-family: Consolas, 'SFMono-Regular', monospace;
+  color: #444;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: auto;
+  max-height: 240px;
+  display: block;
+}
+
+/* tree-sidebar content */
+.tree-sidebar-manage-wrap {
+  display: flex;
+  gap: 0;
+  min-height: calc(100vh - 130px);
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.tree-sidebar-content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+
+  .content-inner {
+    padding: 12px 16px;
+    height: 100%;
+    overflow-y: auto;
+  }
+}
+
+/* error */
+.error-title { color: #c0392b !important; }
+.error-title i { color: #c0392b !important; }
+.error-body { padding: 12px 16px; }
+.error-msg {
+  background: #fff8f8;
+  border-left: 3px solid #e74c3c;
+  border-radius: 3px;
+  padding: 8px 12px;
+  color: #c0392b;
+  font-size: 12px;
+  line-height: 1.7;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+/* http method */
+.method-GET    { background: #e8f5e9; color: #27ae60; }
+.method-POST   { background: #e3f2fd; color: #1565c0; }
+.method-PUT    { background: #fff3e0; color: #e65100; }
+.method-DELETE { background: #ffebee; color: #c62828; }
+
+/* text color */
+.text-navy {
+  color: #1ab394;
+}
+
+.text-primary {
+  color: inherit;
+}
+
+.text-success {
+  color: #1c84c6;
+}
+
+.text-info {
+  color: #23c6c8;
+}
+
+.text-warning {
+  color: #f8ac59;
+}
+
+.text-danger {
+  color: #ed5565;
+}
+
+.text-muted {
+  color: #888888;
+}
+
+/* image */
+.img-circle {
+  border-radius: 50%;
+}
+
+.img-lg {
+  width: 120px;
+  height: 120px;
+}
+
+.avatar-upload-preview {
+  position: relative;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #ccc;
+  overflow: hidden;
+}
+
+/* 拖拽列样式 */
+.allowDrag { cursor: grab; }
+.allowDrag:active { cursor: grabbing; }
+
+.sortable-ghost {
+  opacity: .8;
+  color: #fff !important;
+  background: #42b983 !important;
+}
+
+.top-right-btn {
+  position: relative;
+  float: right;
+}
+
+/* ==================== 统一搜索表单网格布局 ==================== */
+/* 所有表格页面的搜索框统一使用 grid 布局，一行4个，严格对齐 */
+.el-form.search-grid-form {
+  display: grid;
+  grid-template-columns: repeat(4, auto) !important;
+  justify-content: start !important;
+  gap: 0 16px !important;
+  width: 100% !important;
+}
+
+.el-form.search-grid-form .el-form-item {
+  display: flex !important;
+  align-items: center !important;
+  margin-right: 0 !important;
+  margin-bottom: 12px !important;
+  width: auto !important;
+  float: none !important;
+}
+
+.el-form.search-grid-form .el-form-item__label {
+  float: none !important;
+  flex: 0 0 90px !important;
+  width: 90px !important;
+  text-align: right !important;
+  padding-right: 12px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+}
+
+.el-form.search-grid-form .el-form-item__content {
+  flex: 0 0 240px !important;
+  width: 240px !important;
+  margin-left: 0 !important;
+  line-height: 32px !important;
+}
+
+.el-form.search-grid-form .el-input,
+.el-form.search-grid-form .el-select,
+.el-form.search-grid-form .el-date-editor {
+  width: 240px !important;
+}
+
+.el-form.search-grid-form .el-input__inner {
+  width: 240px !important;
+}
+
+/* 日期范围选择器 - 强制与普通输入框同宽 */
+.el-form.search-grid-form .el-form-item.query-date-range-item .el-form-item__content {
+  flex: 0 0 240px !important;
+  width: 240px !important;
+}
+
+.el-form.search-grid-form .query-date-range-item .el-date-editor.el-input,
+.el-form.search-grid-form .query-date-range-item .el-date-editor.el-input__inner {
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+}
+
+.el-form.search-grid-form .query-date-range-item .el-date-editor--daterange.el-input,
+.el-form.search-grid-form .query-date-range-item .el-date-editor--daterange.el-input__inner {
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+}
+
+.el-form.search-grid-form .query-date-range-item .el-range-editor.el-input__inner {
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+  padding: 3px 5px !important;
+}
+
+.el-form.search-grid-form .query-date-range-item .el-date-editor .el-range-input {
+  width: 32% !important;
+  min-width: 0 !important;
+}
+
+.el-form.search-grid-form .query-date-range-item .el-date-editor .el-range-separator {
+  width: 16px !important;
+  padding: 0 !important;
+}
+
+/* 搜索按钮所在表单项 */
+.el-form.search-grid-form .search-actions-item {
+  justify-content: flex-start !important;
+}
+
+.el-form.search-grid-form .search-actions-item .el-form-item__content {
+  flex: none !important;
+  width: auto !important;
+}
+
+/* 响应式：中等屏幕一行3个 */
+@media (max-width: 1600px) {
+  .el-form.search-grid-form {
+    grid-template-columns: repeat(3, auto) !important;
+  }
+}
+
+/* 响应式：小屏幕一行2个 */
+@media (max-width: 1200px) {
+  .el-form.search-grid-form {
+    grid-template-columns: repeat(2, auto) !important;
+  }
+}
+
+@media (max-width: 800px) {
+  .el-form.search-grid-form {
+    grid-template-columns: auto !important;
+  }
+}
+
+/* ==================== 全站搜索框统一宽度 ==================== */
+/* 搜索表单标签统一 90px，保证所有页面、每一行的控件起始位置一致 */
+.el-form--inline .el-form-item__label {
+  width: 90px !important;
+  flex: 0 0 90px !important;
+  padding-right: 12px !important;
+  box-sizing: border-box !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+
+/* 未使用 grid 布局的搜索表单（el-form--inline），输入框/下拉框/日期框统一 240px
+   使用后代选择器，兼容控件被 el-tooltip、div 等包裹的情况 */
+.el-form--inline .el-form-item__content {
+  > .el-input,
+  > .el-select,
+  > .el-input-number,
+  > .el-cascader,
+  > .el-autocomplete,
+  > .el-date-editor,
+  .el-select,
+  .el-input-number,
+  .el-cascader,
+  .el-autocomplete,
+  .el-date-editor {
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
+  }
+
+  /* 下拉框内部的输入框撑满 240px，避免出现 215px 之类的窄条 */
+  .el-select > .el-input,
+  .el-select .el-input__inner {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
+/* 弹窗/抽屉内表单：下拉框、日期框、数字框与输入框同宽（撑满所在列） */
+.el-dialog .el-form:not(.el-form--inline) .el-form-item__content,
+.el-drawer .el-form:not(.el-form--inline) .el-form-item__content {
+  > .el-select,
+  > .el-input-number,
+  > .el-cascader,
+  > .el-autocomplete,
+  > .el-date-editor {
+    width: 100% !important;
+  }
+}
+
+/* 日期范围选择器同样统一 240px，压缩内部输入区避免溢出 */
+.el-form--inline .el-form-item__content > .el-date-editor.el-range-editor {
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+  padding: 3px 5px !important;
+
+  .el-range-input {
+    width: 36% !important;
+    min-width: 0 !important;
+  }
+
+  .el-range-separator {
+    width: 16px !important;
+    padding: 0 !important;
+  }
+}
+
+/* ========== 操作栏 toolbar-row 修复 ========== */
+.el-row.toolbar-row {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+  row-gap: 8px;
+}
+
+.el-row.toolbar-row > .el-col {
+  float: none !important;
+  flex: none;
+  padding-left: 0 !important;
+  padding-right: 10px !important;
+  width: auto !important;
+}
+
+.el-row.toolbar-row .toolbar-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ========== 列表单行显示 ========== */
+/* 浏览器缩小/宽屏时表格铺满容器，避免右侧出现大片空白列；
+   容器较窄时仍保持原列宽并横向滚动，不压缩内容 */
+.el-table > .el-table__header-wrapper > table,
+.el-table > .el-table__body-wrapper > table {
+  min-width: 100% !important;
+}
+/* 列被拉伸后，单元格内容区同步铺满，保证文字/按钮始终居中 */
+.el-table .cell {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+.single-line-table .cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.single-line-table th > .cell {
+  white-space: nowrap;
+}
+/* 操作列：按钮比列宽时自动换行，避免窄屏/小窗口下被裁得只剩「详情」 */
+.single-line-table td.fixed-width > .cell,
+.single-line-table td.small-padding > .cell {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 24px;
+}
+.el-table td.grade-action-column > .cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.grade-action-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.grade-action-content .el-button {
+  margin: 0 3px !important;
+}
+.single-line-table td.fixed-width > .cell .op-row,
+.single-line-table td.small-padding > .cell .op-row {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.single-line-table td.fixed-width > .cell .el-button,
+.single-line-table td.small-padding > .cell .el-button {
+  margin: 2px 4px;
+}
+
+.single-line-table td,
+.single-line-table th {
+  padding: 8px 0;
+}

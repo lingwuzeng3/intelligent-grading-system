@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.ScreenMapper">
+
+    <!--
+      核心指标：全部过滤 del_flag = '0'。
+      注意：xd_exam_score.status 的库内注释为「0正常 1缺考 2作弊」，但实测种子数据
+      6 条成绩全部为 status=1 且带有真实分数与排名，说明该字段在现有数据中并不可靠。
+      因此成绩类统计一律不按 status 过滤，避免把全部真实成绩排除、导致均分为 0。
+    -->
+    <select id="selectSummary" resultType="java.util.Map">
+        select
+            (select count(*) from xd_exam           where del_flag = '0') as examCount,
+            (select count(*) from xd_student        where del_flag = '0') as studentCount,
+            (select count(*) from xd_teacher        where del_flag = '0') as teacherCount,
+            (select count(*) from xd_class          where del_flag = '0') as classCount,
+            (select count(*) from xd_course         where del_flag = '0') as courseCount,
+            (select count(*) from xd_paper          where del_flag = '0') as paperCount,
+            (select count(*) from xd_question       where del_flag = '0' and paper_id = 0) as questionCount,
+            (select count(*) from xd_answer_sheet   where del_flag = '0') as answerSheetCount,
+            (select count(*) from xd_answer_sheet   where del_flag = '0' and scan_status = '2') as scanFailedCount,
+            (select count(*) from xd_subjective_score where del_flag = '0' and review_status = '0') as pendingReviewCount,
+            (select count(*) from xd_subjective_score where del_flag = '0' and review_status = '1') as reviewedCount,
+            (select count(*) from xd_exam_score     where del_flag = '0') as scoreCount,
+            (select ifnull(round(avg(total_score), 1), 0) from xd_exam_score
+                where del_flag = '0') as avgScore,
+            (select ifnull(round(max(total_score), 1), 0) from xd_exam_score
+                where del_flag = '0') as maxScore,
+            (select ifnull(round(min(total_score), 1), 0) from xd_exam_score
+                where del_flag = '0') as minScore,
+            (select ifnull(round(avg(objective_score), 1), 0) from xd_exam_score
+                where del_flag = '0') as avgObjective,
+            (select ifnull(round(avg(subjective_score), 1), 0) from xd_exam_score
+                where del_flag = '0') as avgSubjective
+    </select>
+
+    <!-- 成绩等级分布（level 存字母等级 A~E） -->
+    <select id="selectLevelDistribution" resultType="java.util.Map">
+        select level as level, count(*) as cnt
+        from xd_exam_score
+        where del_flag = '0' and level is not null and level &lt;&gt; ''
+        group by level
+        order by level
+    </select>
+
+    <!-- 各班级平均分：成绩 -> 学生 -> 班级 -->
+    <select id="selectClassAvg" resultType="java.util.Map">
+        select
+            c.class_name                    as className,
+            round(avg(s.total_score), 1)    as avgScore,
+            round(max(s.total_score), 1)    as maxScore,
+            round(min(s.total_score), 1)    as minScore,
+            count(*)                        as scoreCount
+        from xd_exam_score s
+        inner join xd_student st on st.student_id = s.student_id and st.del_flag = '0'
+        inner join xd_class   c  on c.class_id    = st.class_id   and c.del_flag  = '0'
+        where s.del_flag = '0'
+        group by c.class_id, c.class_name
+        order by avgScore desc
+    </select>
+
+    <!-- 各科目平均分：成绩 -> 考试科目 -> 学科 -->
+    <select id="selectCourseAvg" resultType="java.util.Map">
+        select
+            co.course_name                  as courseName,
+            round(avg(s.total_score), 1)    as avgScore,
+            max(ec.full_score)              as fullScore,
+            count(*)                        as scoreCount
+        from xd_exam_score s
+        inner join xd_exam_course ec on ec.exam_course_id = s.exam_course_id and ec.del_flag = '0'
+        inner join xd_course      co on co.course_id      = ec.course_id     and co.del_flag = '0'
+        where s.del_flag = '0'
+        group by co.course_id, co.course_name
+        order by avgScore desc
+    </select>
+
+    <!-- 主观题复核状态分布 -->
+    <select id="selectReviewStatus" resultType="java.util.Map">
+        select review_status as reviewStatus, count(*) as cnt
+        from xd_subjective_score
+        where del_flag = '0'
+        group by review_status
+        order by review_status
+    </select>
+
+    <!-- 考试类型分布 -->
+    <select id="selectExamType" resultType="java.util.Map">
+        select exam_type as examType, count(*) as cnt
+        from xd_exam
+        where del_flag = '0'
+        group by exam_type
+        order by exam_type
+    </select>
+
+    <!-- 最近考试（含科目数） -->
+    <select id="selectRecentExams" resultType="java.util.Map">
+        select
+            e.exam_id     as examId,
+            e.exam_name   as examName,
+            e.exam_type   as examType,
+            e.semester    as semester,
+            e.start_time  as startTime,
+            e.status      as status,
+            (select count(*) from xd_exam_course ec
+                where ec.exam_id = e.exam_id and ec.del_flag = '0') as courseCount
+        from xd_exam e
+        where e.del_flag = '0'
+        order by e.start_time desc, e.exam_id desc
+        limit 6
+    </select>
+
+    <!-- 答题卡扫描/识别状态分布 -->
+    <select id="selectScanStatus" resultType="java.util.Map">
+        select scan_status as scanStatus, count(*) as cnt
+        from xd_answer_sheet
+        where del_flag = '0'
+        group by scan_status
+        order by scan_status
+    </select>
+
+    <!-- 最近扫描记录（大屏底部滚动条）：考生姓名/科目名/总分都不在答题卡表上，需逐层关联 -->
+    <select id="selectRecentSheets" resultType="java.util.Map">
+        select
+            sh.sheet_id        as sheetId,
+            st.real_name       as studentName,
+            st.student_no      as studentNo,
+            co.course_name     as examCourseName,
+            sh.scan_status     as scanStatus,
+            sc.total_score     as totalScore,
+            sh.abnormal_type   as abnormalType,
+            sh.scan_time       as scanTime
+        from xd_answer_sheet sh
+        left join xd_student_exam se on se.stu_exam_id     = sh.stu_exam_id
+        left join xd_student      st on st.student_id      = se.student_id
+        left join xd_exam_course  ec on ec.exam_course_id  = se.exam_course_id
+        left join xd_course       co on co.course_id       = ec.course_id
+        left join xd_exam_score   sc on sc.student_id      = se.student_id
+                                    and sc.exam_course_id  = se.exam_course_id
+                                    and sc.del_flag        = '0'
+        where sh.del_flag = '0'
+        order by sh.scan_time desc, sh.sheet_id desc
+        limit 8
+    </select>
+
+    <!-- 阅卷教师工作量：总数 / 已打分（有分数即视为已评，不依赖 status 语义） -->
+    <select id="selectTeacherWorkload" resultType="java.util.Map">
+        select
+            ifnull(t.real_name, concat('教师#', rt.teacher_id))       as teacherName,
+            count(*)                                                  as total,
+            sum(case when rt.score is not null then 1 else 0 end)      as finished,
+            ifnull(round(avg(rt.score), 1), 0)                         as avgScore
+        from xd_review_task rt
+        left join xd_teacher t on t.teacher_id = rt.teacher_id
+        where rt.del_flag = '0'
+        group by rt.teacher_id, t.real_name
+        order by total desc
+        limit 8
+    </select>
+
+    <!-- 近 6 场考试趋势：按考试时间正序返回，便于折线绘制 -->
+    <select id="selectExamTrend" resultType="java.util.Map">
+        select t.label as label, t.examName as examName, t.avgScore as avgScore, t.scoreCount as scoreCount
+        from (
+            select
+                date_format(e.start_time, '%m-%d')          as label,
+                e.start_time                                as st,
+                e.exam_name                                 as examName,
+                ifnull(round(avg(s.total_score), 1), 0)     as avgScore,
+                count(s.score_id)                           as scoreCount
+            from xd_exam e
+            left join xd_exam_course ec on ec.exam_id = e.exam_id and ec.del_flag = '0'
+            left join xd_exam_score  s  on s.exam_course_id = ec.exam_course_id and s.del_flag = '0'
+            where e.del_flag = '0'
+            group by e.exam_id, e.exam_name, e.start_time
+            order by e.start_time desc
+            limit 6
+        ) t
+        order by t.st asc
+    </select>
+</mapper>

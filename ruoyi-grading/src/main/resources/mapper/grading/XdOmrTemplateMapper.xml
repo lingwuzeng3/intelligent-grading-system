@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdOmrTemplateMapper">
+    
+    <resultMap type="XdOmrTemplate" id="XdOmrTemplateResult">
+        <result property="templateId"    column="template_id"    />
+        <result property="paperId"    column="paper_id"    />
+        <result property="paperName"    column="paper_name"    />
+        <result property="examCourseId"    column="exam_course_id"    />
+        <result property="examCourseName"    column="exam_course_name"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="courseName"    column="course_name"    />
+        <result property="name"    column="name"    />
+        <result property="paperSize"    column="paper_size"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="markPoints"    column="mark_points"    />
+        <result property="questionBlocks"    column="question_blocks"    />
+        <result property="nameArea"    column="name_area"    />
+        <result property="studentNoArea"    column="student_no_area"    />
+        <result property="barcodeArea"    column="barcode_area"    />
+        <result property="absentArea"    column="absent_area"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdOmrTemplateVo">
+        select t.template_id, t.paper_id, t.course_id, t.exam_course_id, t.name, t.paper_size, t.image_url, t.mark_points, t.question_blocks, t.name_area, t.student_no_area, t.barcode_area, t.absent_area, t.status, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select p.paper_name from xd_paper p where p.paper_id = t.paper_id) as paper_name, (select concat_ws(' ', g.grade_name, c.course_name) from xd_exam_course ec left join xd_grade g on g.grade_id = ec.grade_id left join xd_course c on c.course_id = ec.course_id where ec.exam_course_id = t.exam_course_id) as exam_course_name, (select c.course_name from xd_course c where c.course_id = t.course_id) as course_name from xd_omr_template t
+    </sql>
+
+    <select id="selectXdOmrTemplateList" parameterType="XdOmrTemplate" resultMap="XdOmrTemplateResult">
+        <include refid="selectXdOmrTemplateVo"/>
+        <where>  
+            <if test="paperId != null "> and t.paper_id = #{paperId}</if>
+            <if test="examCourseId != null "> and t.exam_course_id = #{examCourseId}</if>
+            <if test="courseId != null "> and t.course_id = #{courseId}</if>
+            <if test="name != null  and name != ''"> and t.name like concat('%', #{name}, '%')</if>
+            <if test="status != null  and status != ''"> and t.status = #{status}</if>
+            and t.del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdOmrTemplateByTemplateId" parameterType="Long" resultMap="XdOmrTemplateResult">
+        <include refid="selectXdOmrTemplateVo"/>
+        where t.template_id = #{templateId}
+    </select>
+
+    <insert id="insertXdOmrTemplate" parameterType="XdOmrTemplate" useGeneratedKeys="true" keyProperty="templateId">
+        insert into xd_omr_template
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="paperId != null">paper_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="examCourseId != null">exam_course_id,</if>
+            <if test="name != null">name,</if>
+            <if test="paperSize != null">paper_size,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="markPoints != null">mark_points,</if>
+            <if test="questionBlocks != null">question_blocks,</if>
+            <if test="nameArea != null">name_area,</if>
+            <if test="studentNoArea != null">student_no_area,</if>
+            <if test="barcodeArea != null">barcode_area,</if>
+            <if test="absentArea != null">absent_area,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="paperId != null">#{paperId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="examCourseId != null">#{examCourseId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="paperSize != null">#{paperSize},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="markPoints != null">#{markPoints},</if>
+            <if test="questionBlocks != null">#{questionBlocks},</if>
+            <if test="nameArea != null">#{nameArea},</if>
+            <if test="studentNoArea != null">#{studentNoArea},</if>
+            <if test="barcodeArea != null">#{barcodeArea},</if>
+            <if test="absentArea != null">#{absentArea},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdOmrTemplate" parameterType="XdOmrTemplate">
+        update xd_omr_template
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="paperId != null">paper_id = #{paperId},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="examCourseId != null">exam_course_id = #{examCourseId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="paperSize != null">paper_size = #{paperSize},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="markPoints != null">mark_points = #{markPoints},</if>
+            <if test="questionBlocks != null">question_blocks = #{questionBlocks},</if>
+            <if test="nameArea != null">name_area = #{nameArea},</if>
+            <if test="studentNoArea != null">student_no_area = #{studentNoArea},</if>
+            <if test="barcodeArea != null">barcode_area = #{barcodeArea},</if>
+            <if test="absentArea != null">absent_area = #{absentArea},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where template_id = #{templateId}
+    </update>
+
+    <delete id="deleteXdOmrTemplateByTemplateId" parameterType="Long">
+        update xd_omr_template set del_flag = '2' where template_id = #{templateId}
+    </delete>
+
+    <delete id="deleteXdOmrTemplateByTemplateIds" parameterType="String">
+        update xd_omr_template set del_flag = '2' where template_id in 
+        <foreach item="templateId" collection="array" open="(" separator="," close=")">
+            #{templateId}
+        </foreach>
+    </delete>
+</mapper>

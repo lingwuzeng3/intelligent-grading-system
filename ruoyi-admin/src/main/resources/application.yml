@@ -1,0 +1,216 @@
+# 项目相关配置
+ruoyi:
+  # 名称
+  name: RuoYi
+  # 版本
+  version: 3.9.2
+  # 版权年份
+  copyrightYear: 2026
+  # 文件路径（固定绝对路径，避免随启动目录变化）
+  profile: D:/Desktop/harness/Antigravity/实训项目/intelligent-grading/uploadPath
+  # 获取ip地址开关
+  addressEnabled: false
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+
+# 农业溯源
+agri:
+  # 溯源二维码公开访问地址（部署后配置为前端公网地址，扫码即可打开溯源页）
+  trace-public-url: http://abc.efejy.com/rice
+
+# OCR 识别配置（腾讯云密钥通过环境变量或 application-local.yml 提供，勿提交到仓库）
+ocr:
+  tencent:
+    secret-id: ${OCR_SECRET_ID:}
+    secret-key: ${OCR_SECRET_KEY:}
+    region: ap-shanghai
+
+# 主观题 AI 预评配置（OpenAI 兼容接口，填 api-key 后启用简答/作文 AI 预评）
+ai:
+  scoring:
+    base-url: ${AI_SCORING_BASE_URL:https://api.deepseek.com/v1}
+    api-key: ${AI_SCORING_KEY:}
+    model: ${AI_SCORING_MODEL:deepseek-chat}
+
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8886
+  port: 8887
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  # 开启 gzip 压缩：列表类接口返回的 JSON 体积可减少 70% 以上，明显加快页面加载
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,text/css,application/javascript,text/javascript
+    min-response-size: 1024
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
+
+# 日志配置
+logging:
+  level:
+    com.ruoyi: debug
+    org.springframework: warn
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+
+# Spring配置
+spring:
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  profiles:
+    # local 为本地私有配置（含密钥），文件不纳入版本库，缺失时不影响启动
+    active: druid
+    include: local
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 10MB
+      # 设置总上传的文件大小
+      max-request-size: 20MB
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关 — 关闭以避免多模块编译时 DevTools 自动重启失败导致端口假死
+      enabled: false
+      # 确保所有业务模块都被包含在热重启范围内
+      include: ruoyi-common,ruoyi-framework,ruoyi-system,ruoyi-quartz,ruoyi-generator,ruoyi-ims,ruoyi-agent-api,ruoyi-agriculture,ruoyi-rice,ruoyi-admin
+  data:
+    # redis 配置
+    redis:
+      # 地址（本机 Redis）
+      host: 127.0.0.1
+      # 端口，默认为6379
+      port: 6379
+      # 数据库索引
+      database: 0
+      # 密码，本机 Redis 未设置密码
+      password:
+      # 连接超时时间
+      timeout: 10s
+      lettuce:
+        pool:
+          # 连接池中的最小空闲连接
+          min-idle: 0
+          # 连接池中的最大空闲连接
+          max-idle: 8
+          # 连接池的最大数据库连接数
+          max-active: 8
+          # #连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1ms
+
+# 扫描仪本地桥接服务（随后端启动自动拉起，仅 Windows 生效）
+scanner:
+  bridge:
+    # 关闭后不再自动启动，可手动运行 python-service/scanner-bridge/start.bat
+    enabled: false
+    # python 可执行文件，也可填绝对路径（如 C:/Python311/python.exe）
+    python: python
+    # WebSocket 端口，需与前端扫描页保持一致
+    port: 9090
+    # 脚本路径，留空自动查找 python-service/scanner-bridge/scanner_bridge.py
+    script:
+    # 桥接服务运行日志
+    log-file: logs/scanner-bridge.log
+
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: abcdefghijklmnopqrstuvwxyz
+  # 令牌有效期（单位：分钟，30天）
+  expireTime: 43200
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包别名
+  typeAliasesPackage: com.ruoyi.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+# Springdoc配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+  group-configs:
+    - group: 'default'
+      display-name: '测试模块'
+      paths-to-match: '/**'
+      packages-to-scan: com.ruoyi.web.controller.tool
+
+# 防盗链配置
+referer:
+  # 防盗链开关
+  enabled: false
+  # 允许的域名列表
+  allowed-domains: localhost,127.0.0.1,ruoyi.vip,www.ruoyi.vip
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice,/system/agentRuntime/*
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 进销存汇率配置
+ims:
+  exchange-rate:
+    # 后台自动刷新开关
+    auto-refresh-enabled: false
+    # 定时刷新表达式：默认每天 9/12/15/18 点各刷新一次
+    refresh-cron: 0 0 9,12,15,18 * * ?
+    # 当前项目默认维护人民币转泰铢
+    from-currency: CNY
+    to-currency: THB
+    # 汇率来源接口
+    external-url: https://api.frankfurter.app/latest
+  agent:
+    runtime:
+      # 是否启用后端托管模式；开启后由后端自动拉起/停止 python-agent
+      manage-enabled: false
+      # Python Agent 对外监听地址（后端代理会转发到这里）
+      base-url: http://127.0.0.1:18081
+      # 工作目录留空时自动推断为项目根目录下的 python-agent
+      working-dir:
+      # Python 可执行命令；留空时自动探测 .venv/bin/python(Linux/Mac) 或 .venv/Scripts/python.exe(Windows)
+      python-command:
+      # 启动脚本
+      script-name: serve_agent.py
+      # 启动后等待健康检查的最长秒数
+      startup-timeout-seconds: 20

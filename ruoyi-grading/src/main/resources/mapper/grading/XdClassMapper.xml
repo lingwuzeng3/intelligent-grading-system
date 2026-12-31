@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdClassMapper">
+    
+    <resultMap type="XdClass" id="XdClassResult">
+        <result property="classId"    column="class_id"    />
+        <result property="gradeId"    column="grade_id"    />
+        <result property="gradeName" column="grade_name" />
+        <result property="schoolId"    column="school_id"    />
+        <result property="schoolName" column="school_name" />
+        <result property="className"    column="class_name"    />
+        <result property="headteacherId"    column="headteacher_id"    />
+        <result property="headteacherName" column="headteacher_name" />
+        <result property="classSize"    column="class_size"    />
+        <result property="classroom"    column="classroom"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <!-- 关联查询：用 LEFT JOIN 替代原先按行执行的标量子查询，避免每一行都重复查库 -->
+    <!-- 年级/学校/教师均按主键唯一关联，不会放大结果行数 -->
+    <!-- 班级人数改为一次性分组统计，避免 xd_student 无 class_id 索引时逐行全表扫描；ifnull 保持无学生时返回 0 的原语义 -->
+    <sql id="selectXdClassVo">
+        select t.class_id, t.grade_id, t.school_id, t.class_name, t.headteacher_id, ifnull(cs.class_size, 0) as class_size, t.classroom, t.order_num, t.status, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, t.remark, g.grade_name, s.school_name, te.real_name as headteacher_name
+        from xd_class t
+        left join xd_grade g on g.grade_id = t.grade_id
+        left join xd_school s on s.school_id = t.school_id
+        left join xd_teacher te on te.teacher_id = t.headteacher_id
+        left join (select class_id, count(*) as class_size from xd_student where del_flag = '0' group by class_id) cs on cs.class_id = t.class_id
+    </sql>
+
+    <select id="selectXdClassList" parameterType="XdClass" resultMap="XdClassResult">
+        <include refid="selectXdClassVo"/>
+        <where>  
+            <if test="gradeId != null "> and t.grade_id = #{gradeId}</if>
+            <if test="schoolId != null "> and t.school_id = #{schoolId}</if>
+            <if test="className != null  and className != ''"> and t.class_name like concat('%', #{className}, '%')</if>
+            <if test="headteacherId != null "> and t.headteacher_id = #{headteacherId}</if>
+            <if test="classroom != null  and classroom != ''"> and t.classroom like concat('%', #{classroom}, '%')</if>
+            <if test="status != null and status != ''"> and t.status = #{status}</if>
+            <if test="params.limitClassIds != null">
+                and t.class_id in
+                <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                    #{classId}
+                </foreach>
+            </if>
+            and t.del_flag = '0'
+        </where>
+        order by case substring(replace(replace(t.class_name, '（', '('), '）', ')'), 2, 1)
+                   when '一' then 1 when '二' then 2 when '三' then 3
+                   when '四' then 4 when '五' then 5 when '六' then 6
+                   else 9 end,
+                 cast(substring_index(substring_index(replace(replace(t.class_name, '（', '('), '）', ')'), '(', -1), ')', 1) as unsigned),
+                 t.class_name
+    </select>
+
+    <select id="selectXdClassByClassId" parameterType="Long" resultMap="XdClassResult">
+        <include refid="selectXdClassVo"/>
+        where t.class_id = #{classId}
+    </select>
+
+    <select id="selectXdClassByClassName" parameterType="String" resultMap="XdClassResult">
+        <include refid="selectXdClassVo"/>
+        where t.class_name = #{className} and t.del_flag = '0' limit 1
+    </select>
+
+    <insert id="insertXdClass" parameterType="XdClass" useGeneratedKeys="true" keyProperty="classId">
+        insert into xd_class
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="gradeId != null">grade_id,</if>
+            <if test="schoolId != null">school_id,</if>
+            <if test="className != null and className != ''">class_name,</if>
+            <if test="headteacherId != null">headteacher_id,</if>
+            <if test="classroom != null ">classroom,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null ">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="gradeId != null">#{gradeId},</if>
+            <if test="schoolId != null">#{schoolId},</if>
+            <if test="className != null and className != ''">#{className},</if>
+            <if test="headteacherId != null">#{headteacherId},</if>
+            <if test="classroom != null ">#{classroom},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null ">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdClass" parameterType="XdClass">
+        update xd_class
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="gradeId != null">grade_id = #{gradeId},</if>
+            <if test="schoolId != null">school_id = #{schoolId},</if>
+            <if test="className != null and className != ''">class_name = #{className},</if>
+            <if test="headteacherId != null">headteacher_id = #{headteacherId},</if>
+            <if test="classroom != null ">classroom = #{classroom},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null ">remark = #{remark},</if>
+        </trim>
+        where class_id = #{classId}
+    </update>
+
+    <delete id="deleteXdClassByClassId" parameterType="Long">
+        update xd_class set del_flag = '2' where class_id = #{classId}
+    </delete>
+
+    <delete id="deleteXdClassByClassIds" parameterType="String">
+        update xd_class set del_flag = '2' where class_id in 
+        <foreach item="classId" collection="array" open="(" separator="," close=")">
+            #{classId}
+        </foreach>
+    </delete>
+</mapper>

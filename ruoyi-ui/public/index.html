@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <!-- 标签页图标：统一使用学校校徽（public/logo.png，与页面内 logo 同一张图） -->
+    <link rel="icon" type="image/png" href="<%= BASE_URL %>logo.png?v=20261105">
+    <link rel="shortcut icon" type="image/png" href="<%= BASE_URL %>logo.png?v=20261105">
+    <link rel="apple-touch-icon" href="<%= BASE_URL %>logo.png?v=20261105">
+    <title>智能阅卷系统</title>
+    <style>
+      /* 关键样式内联，避免样式加载前出现 8px 默认外边距造成的白边 */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #f6f8fc;
+      }
+      #app {
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>
+      <strong>请启用浏览器的 JavaScript 后再访问智能阅卷系统。</strong>
+    </noscript>
+    <div id="app"></div>
+    <!-- 构建产物会自动注入到这里 -->
+  </body>
+</html>

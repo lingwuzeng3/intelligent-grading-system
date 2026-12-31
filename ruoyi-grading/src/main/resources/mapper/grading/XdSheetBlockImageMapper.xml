@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdSheetBlockImageMapper">
+
+    <resultMap type="XdSheetBlockImage" id="XdSheetBlockImageResult">
+        <result property="blockId"       column="block_id"        />
+        <result property="sheetId"       column="sheet_id"        />
+        <result property="stuExamId"     column="stu_exam_id"     />
+        <result property="examCourseId"  column="exam_course_id"  />
+        <result property="questionId"    column="question_id"     />
+        <result property="blockNo"       column="block_no"        />
+        <result property="questionType"  column="question_type"   />
+        <result property="imageUrl"      column="image_url"       />
+        <result property="pageNo"        column="page_no"         />
+        <result property="cutTime"       column="cut_time"        />
+        <result property="delFlag"       column="del_flag"        />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="remark"        column="remark"          />
+        <result property="questionNo"    column="question_no"     />
+        <result property="questionContent" column="question_content" />
+        <result property="fullScore"     column="full_score"      />
+        <result property="anonNo"        column="anon_no"         />
+    </resultMap>
+
+    <sql id="selectXdSheetBlockImageVo">
+        select t.block_id, t.sheet_id, t.stu_exam_id, t.exam_course_id, t.question_id, t.block_no, t.question_type,
+               t.image_url, t.page_no, t.cut_time, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, t.remark,
+               (select q.question_no from xd_question q where q.question_id = t.question_id) as question_no,
+               (select q.content from xd_question q where q.question_id = t.question_id) as question_content,
+               (select q.score from xd_question q where q.question_id = t.question_id) as full_score,
+               (select s.anon_no from xd_answer_sheet s where s.sheet_id = t.sheet_id) as anon_no
+        from xd_sheet_block_image t
+    </sql>
+
+    <select id="selectXdSheetBlockImageByBlockId" parameterType="Long" resultMap="XdSheetBlockImageResult">
+        <include refid="selectXdSheetBlockImageVo"/>
+        where t.block_id = #{blockId}
+    </select>
+
+    <select id="selectXdSheetBlockImageList" parameterType="XdSheetBlockImage" resultMap="XdSheetBlockImageResult">
+        <include refid="selectXdSheetBlockImageVo"/>
+        <where>
+            <if test="sheetId != null "> and t.sheet_id = #{sheetId}</if>
+            <if test="examCourseId != null "> and t.exam_course_id = #{examCourseId}</if>
+            <if test="questionId != null "> and t.question_id = #{questionId}</if>
+            <if test="blockNo != null "> and t.block_no = #{blockNo}</if>
+            <if test="questionType != null and questionType != ''"> and t.question_type = #{questionType}</if>
+            and t.del_flag = '0'
+        </where>
+        order by t.page_no, t.block_no, t.block_id
+    </select>
+
+    <insert id="insertXdSheetBlockImage" parameterType="XdSheetBlockImage" useGeneratedKeys="true" keyProperty="blockId">
+        insert into xd_sheet_block_image
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sheetId != null">sheet_id,</if>
+            <if test="stuExamId != null">stu_exam_id,</if>
+            <if test="examCourseId != null">exam_course_id,</if>
+            <if test="questionId != null">question_id,</if>
+            <if test="blockNo != null">block_no,</if>
+            <if test="questionType != null">question_type,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="pageNo != null">page_no,</if>
+            <if test="cutTime != null">cut_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sheetId != null">#{sheetId},</if>
+            <if test="stuExamId != null">#{stuExamId},</if>
+            <if test="examCourseId != null">#{examCourseId},</if>
+            <if test="questionId != null">#{questionId},</if>
+            <if test="blockNo != null">#{blockNo},</if>
+            <if test="questionType != null">#{questionType},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="pageNo != null">#{pageNo},</if>
+            <if test="cutTime != null">#{cutTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateXdSheetBlockImage" parameterType="XdSheetBlockImage">
+        update xd_sheet_block_image
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="questionId != null">question_id = #{questionId},</if>
+            <if test="blockNo != null">block_no = #{blockNo},</if>
+            <if test="questionType != null">question_type = #{questionType},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="pageNo != null">page_no = #{pageNo},</if>
+            <if test="cutTime != null">cut_time = #{cutTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where block_id = #{blockId}
+    </update>
+
+    <delete id="deleteXdSheetBlockImageByBlockIds" parameterType="Long">
+        update xd_sheet_block_image set del_flag = '2' where block_id in
+        <foreach item="blockId" collection="array" open="(" separator="," close=")">
+            #{blockId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteXdSheetBlockImageBySheetId" parameterType="Long">
+        update xd_sheet_block_image set del_flag = '2' where sheet_id = #{sheetId}
+    </delete>
+
+</mapper>

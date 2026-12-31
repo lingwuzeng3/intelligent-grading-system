@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdClassCourseMapper">
+    
+    <resultMap type="XdClassCourse" id="XdClassCourseResult">
+        <result property="id"    column="id"    />
+        <result property="classId"    column="class_id"    />
+        <result property="className" column="class_name" />
+        <result property="courseId"    column="course_id"    />
+        <result property="courseName" column="course_name" />
+        <result property="teacherId"    column="teacher_id"    />
+        <result property="teacherName" column="teacher_name" />
+        <result property="semester"    column="semester"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdClassCourseVo">
+        select t.id, t.class_id, t.course_id, t.teacher_id, t.semester, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select c.class_name from xd_class c where c.class_id = t.class_id) as class_name, (select c.course_name from xd_course c where c.course_id = t.course_id) as course_name, (select te.real_name from xd_teacher te where te.teacher_id = t.teacher_id) as teacher_name from xd_class_course t
+    </sql>
+
+    <select id="selectXdClassCourseList" parameterType="XdClassCourse" resultMap="XdClassCourseResult">
+        <include refid="selectXdClassCourseVo"/>
+        <where>  
+            <if test="classId != null "> and class_id = #{classId}</if>
+            <if test="courseId != null "> and course_id = #{courseId}</if>
+            <if test="teacherId != null "> and teacher_id = #{teacherId}</if>
+            <if test="semester != null and semester != ''"> and semester = #{semester}</if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdClassCourseById" parameterType="Long" resultMap="XdClassCourseResult">
+        <include refid="selectXdClassCourseVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertXdClassCourse" parameterType="XdClassCourse" useGeneratedKeys="true" keyProperty="id">
+        insert into xd_class_course
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="classId != null">class_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="teacherId != null">teacher_id,</if>
+            <if test="semester != null ">semester,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="classId != null">#{classId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+            <if test="semester != null ">#{semester},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdClassCourse" parameterType="XdClassCourse">
+        update xd_class_course
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="teacherId != null">teacher_id = #{teacherId},</if>
+            <if test="semester != null ">semester = #{semester},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteXdClassCourseById" parameterType="Long">
+        update xd_class_course set del_flag = '2' where id = #{id}
+    </delete>
+
+    <delete id="deleteXdClassCourseByIds" parameterType="String">
+        update xd_class_course set del_flag = '2' where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

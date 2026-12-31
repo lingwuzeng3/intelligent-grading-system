@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdScoreLevelMapper">
+    
+    <resultMap type="XdScoreLevel" id="XdScoreLevelResult">
+        <result property="levelId"    column="level_id"    />
+        <result property="examId"    column="exam_id"    />
+        <result property="examName" column="exam_name" />
+        <result property="courseId"    column="course_id"    />
+        <result property="courseName" column="course_name" />
+        <result property="levelName"    column="level_name"    />
+        <result property="levelCode"    column="level_code"    />
+        <result property="minScore"    column="min_score"    />
+        <result property="maxScore"    column="max_score"    />
+        <result property="color"    column="color"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdScoreLevelVo">
+        select t.level_id, t.exam_id, t.course_id, t.level_name, t.level_code, t.min_score, t.max_score, t.color, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select c.course_name from xd_course c where c.course_id = t.course_id) as course_name, (select e.exam_name from xd_exam e where e.exam_id = t.exam_id) as exam_name from xd_score_level t
+    </sql>
+
+    <select id="selectXdScoreLevelList" parameterType="XdScoreLevel" resultMap="XdScoreLevelResult">
+        <include refid="selectXdScoreLevelVo"/>
+        <where>  
+            <if test="examId != null "> and (exam_id = #{examId} or exam_id is null)</if>
+            <if test="courseId != null "> and course_id = #{courseId}</if>
+            <if test="levelName != null  and levelName != ''"> and level_name like concat('%', #{levelName}, '%')</if>
+            <if test="levelCode != null and levelCode != ''"> and level_code = #{levelCode}</if>
+            <if test="color != null and color != ''"> and color = #{color}</if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdScoreLevelByLevelId" parameterType="Long" resultMap="XdScoreLevelResult">
+        <include refid="selectXdScoreLevelVo"/>
+        where level_id = #{levelId}
+    </select>
+
+    <insert id="insertXdScoreLevel" parameterType="XdScoreLevel" useGeneratedKeys="true" keyProperty="levelId">
+        insert into xd_score_level
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="examId != null">exam_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="levelName != null and levelName != ''">level_name,</if>
+            <if test="levelCode != null and levelCode != ''">level_code,</if>
+            <if test="minScore != null">min_score,</if>
+            <if test="maxScore != null">max_score,</if>
+            <if test="color != null ">color,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="examId != null">#{examId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="levelName != null and levelName != ''">#{levelName},</if>
+            <if test="levelCode != null and levelCode != ''">#{levelCode},</if>
+            <if test="minScore != null">#{minScore},</if>
+            <if test="maxScore != null">#{maxScore},</if>
+            <if test="color != null ">#{color},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdScoreLevel" parameterType="XdScoreLevel">
+        update xd_score_level
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="examId != null">exam_id = #{examId},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="levelName != null and levelName != ''">level_name = #{levelName},</if>
+            <if test="levelCode != null and levelCode != ''">level_code = #{levelCode},</if>
+            <if test="minScore != null">min_score = #{minScore},</if>
+            <if test="maxScore != null">max_score = #{maxScore},</if>
+            <if test="color != null ">color = #{color},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where level_id = #{levelId}
+    </update>
+
+    <delete id="deleteXdScoreLevelByLevelId" parameterType="Long">
+        update xd_score_level set del_flag = '2' where level_id = #{levelId}
+    </delete>
+
+    <delete id="deleteXdScoreLevelByLevelIds" parameterType="String">
+        update xd_score_level set del_flag = '2' where level_id in 
+        <foreach item="levelId" collection="array" open="(" separator="," close=")">
+            #{levelId}
+        </foreach>
+    </delete>
+
+    <select id="selectLevelDistribution" resultType="java.util.LinkedHashMap">
+        select ifnull(s.level, 'E') as level,
+               count(*) as studentCount,
+               ifnull(round(avg(s.total_score), 1), 0) as avgScore,
+               ifnull(max(s.total_score), 0) as maxScore,
+               ifnull(min(s.total_score), 0) as minScore
+        from xd_exam_score s
+        inner join xd_student st on st.student_id = s.student_id
+        where s.del_flag = '0'
+          and st.del_flag = '0'
+        <if test="examCourseId != null"> and s.exam_course_id = #{examCourseId}</if>
+        <if test="classId != null"> and st.class_id = #{classId}</if>
+        group by s.level
+        order by s.level
+    </select>
+</mapper>

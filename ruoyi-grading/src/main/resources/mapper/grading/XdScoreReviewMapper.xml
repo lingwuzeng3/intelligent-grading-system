@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdScoreReviewMapper">
+    
+    <resultMap type="XdScoreReview" id="XdScoreReviewResult">
+        <result property="reviewId"    column="review_id"    />
+        <result property="subjectiveId"    column="subjective_id"    />
+        <result property="studentNo" column="student_no" />
+        <result property="questionNo" column="question_no" />
+        <result property="reviewerId"    column="reviewer_id"    />
+        <result property="reviewerName" column="reviewer_name" />
+        <result property="originScore"    column="origin_score"    />
+        <result property="modifyScore"    column="modify_score"    />
+        <result property="reason"    column="reason"    />
+        <result property="reviewTime"    column="review_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdScoreReviewVo">
+        select t.review_id, t.subjective_id, t.reviewer_id, t.origin_score, t.modify_score, t.reason, t.review_time, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select st.student_no from xd_subjective_score ss left join xd_answer_sheet sh on sh.sheet_id = ss.sheet_id left join xd_student st on st.student_id = sh.student_id where ss.subjective_id = t.subjective_id) as student_no, (select q.question_no from xd_subjective_score ss left join xd_question q on q.question_id = ss.question_id where ss.subjective_id = t.subjective_id) as question_no, (select u.nick_name from sys_user u where u.user_id = t.reviewer_id) as reviewer_name from xd_score_review t
+    </sql>
+
+    <select id="selectXdScoreReviewList" parameterType="XdScoreReview" resultMap="XdScoreReviewResult">
+        <include refid="selectXdScoreReviewVo"/>
+        <where>  
+            <if test="subjectiveId != null "> and subjective_id = #{subjectiveId}</if>
+            <if test="reviewerId != null "> and reviewer_id = #{reviewerId}</if>
+            <if test="reason != null  and reason != ''"> and reason like concat('%', #{reason}, '%')</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(review_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(review_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="params.limitClassIds != null">
+                and t.subjective_id in (
+                    select ss.subjective_id from xd_subjective_score ss
+                    join xd_answer_sheet sh on sh.sheet_id = ss.sheet_id
+                    join xd_student st on st.student_id = sh.student_id
+                    where ss.del_flag = '0' and sh.del_flag = '0' and st.class_id in
+                    <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                        #{classId}
+                    </foreach>
+                )
+            </if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdScoreReviewByReviewId" parameterType="Long" resultMap="XdScoreReviewResult">
+        <include refid="selectXdScoreReviewVo"/>
+        where review_id = #{reviewId}
+    </select>
+
+    <insert id="insertXdScoreReview" parameterType="XdScoreReview" useGeneratedKeys="true" keyProperty="reviewId">
+        insert into xd_score_review
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="subjectiveId != null">subjective_id,</if>
+            <if test="reviewerId != null">reviewer_id,</if>
+            <if test="originScore != null">origin_score,</if>
+            <if test="modifyScore != null">modify_score,</if>
+            <if test="reason != null and reason != ''">reason,</if>
+            <if test="reviewTime != null">review_time,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="subjectiveId != null">#{subjectiveId},</if>
+            <if test="reviewerId != null">#{reviewerId},</if>
+            <if test="originScore != null">#{originScore},</if>
+            <if test="modifyScore != null">#{modifyScore},</if>
+            <if test="reason != null and reason != ''">#{reason},</if>
+            <if test="reviewTime != null">#{reviewTime},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdScoreReview" parameterType="XdScoreReview">
+        update xd_score_review
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="subjectiveId != null">subjective_id = #{subjectiveId},</if>
+            <if test="reviewerId != null">reviewer_id = #{reviewerId},</if>
+            <if test="originScore != null">origin_score = #{originScore},</if>
+            <if test="modifyScore != null">modify_score = #{modifyScore},</if>
+            <if test="reason != null and reason != ''">reason = #{reason},</if>
+            <if test="reviewTime != null">review_time = #{reviewTime},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where review_id = #{reviewId}
+    </update>
+
+    <delete id="deleteXdScoreReviewByReviewId" parameterType="Long">
+        update xd_score_review set del_flag = '2' where review_id = #{reviewId}
+    </delete>
+
+    <delete id="deleteXdScoreReviewByReviewIds" parameterType="String">
+        update xd_score_review set del_flag = '2' where review_id in 
+        <foreach item="reviewId" collection="array" open="(" separator="," close=")">
+            #{reviewId}
+        </foreach>
+    </delete>
+</mapper>

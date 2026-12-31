@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdStudentMapper">
+    
+    <resultMap type="XdStudent" id="XdStudentResult">
+        <result property="studentId"    column="student_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="schoolId"    column="school_id"    />
+        <result property="schoolName"    column="school_name"    />
+        <result property="studentNo"    column="student_no"    />
+        <result property="realName"    column="real_name"    />
+        <result property="gender"    column="gender"    />
+        <result property="classId"    column="class_id"    />
+        <result property="className" column="class_name" />
+        <result property="enrollYear"    column="enroll_year"    />
+        <result property="phone"    column="phone"    />
+        <result property="guardianName"    column="guardian_name"    />
+        <result property="guardianPhone"    column="guardian_phone"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectXdStudentVo">
+        select xd_student.student_id, xd_student.user_id, xd_student.school_id, xd_student.student_no, xd_student.real_name, xd_student.gender, xd_student.class_id, (select c.class_name from xd_class c where c.class_id = xd_student.class_id) as class_name, xd_student.enroll_year, xd_student.phone, xd_student.guardian_name, xd_student.guardian_phone, xd_student.status, xd_student.del_flag, xd_student.create_by, xd_student.create_time, xd_student.update_by, xd_student.update_time, xd_student.remark from xd_student
+    </sql>
+
+    <select id="selectXdStudentList" parameterType="XdStudent" resultMap="XdStudentResult">
+        <include refid="selectXdStudentVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="schoolId != null "> and school_id = #{schoolId}</if>
+            <if test="studentNo != null  and studentNo != ''"> and student_no like concat('%', #{studentNo}, '%')</if>
+            <if test="realName != null  and realName != ''"> and real_name like concat('%', #{realName}, '%')</if>
+            <if test="gender != null and gender != ''"> and gender = #{gender}</if>
+            <if test="classId != null "> and class_id = #{classId}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(enroll_year,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(enroll_year,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            </if>
+            <if test="phone != null and phone != ''"> and phone = #{phone}</if>
+            <if test="guardianName != null  and guardianName != ''"> and guardian_name like concat('%', #{guardianName}, '%')</if>
+            <if test="guardianPhone != null and guardianPhone != ''"> and guardian_phone = #{guardianPhone}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            <if test="params.limitClassIds != null">
+                and class_id in
+                <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                    #{classId}
+                </foreach>
+            </if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdStudentByStudentId" parameterType="Long" resultMap="XdStudentResult">
+        <include refid="selectXdStudentVo"/>
+        where student_id = #{studentId}
+    </select>
+
+    <select id="selectXdStudentExportList" parameterType="XdStudent" resultMap="XdStudentResult">
+        select st.student_id, st.user_id, st.school_id, s.school_name, st.student_no, st.real_name, st.gender,
+               st.class_id, c.class_name, st.enroll_year, st.phone, st.guardian_name,
+               st.guardian_phone, st.status, st.del_flag, st.create_by, st.create_time, st.update_by,
+               st.update_time, st.remark
+        from xd_student st
+        left join xd_school s on s.school_id = st.school_id
+        left join xd_class c on c.class_id = st.class_id
+        <where>
+            <if test="userId != null "> and st.user_id = #{userId}</if>
+            <if test="schoolId != null "> and st.school_id = #{schoolId}</if>
+            <if test="studentNo != null  and studentNo != ''"> and st.student_no like concat('%', #{studentNo}, '%')</if>
+            <if test="realName != null  and realName != ''"> and st.real_name like concat('%', #{realName}, '%')</if>
+            <if test="gender != null and gender != ''"> and st.gender = #{gender}</if>
+            <if test="classId != null "> and st.class_id = #{classId}</if>
+            <if test="phone != null and phone != ''"> and st.phone = #{phone}</if>
+            <if test="guardianName != null  and guardianName != ''"> and st.guardian_name like concat('%', #{guardianName}, '%')</if>
+            <if test="guardianPhone != null and guardianPhone != ''"> and st.guardian_phone = #{guardianPhone}</if>
+            <if test="status != null and status != ''"> and st.status = #{status}</if>
+            <if test="params.limitClassIds != null">
+                and st.class_id in
+                <foreach item="classId" collection="params.limitClassIds" open="(" separator="," close=")">
+                    #{classId}
+                </foreach>
+            </if>
+            and st.del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdStudentByStudentNo" parameterType="String" resultMap="XdStudentResult">
+        <include refid="selectXdStudentVo"/>
+        where student_no = #{studentNo} and del_flag = '0' limit 1
+    </select>
+
+    <insert id="insertXdStudent" parameterType="XdStudent" useGeneratedKeys="true" keyProperty="studentId">
+        insert into xd_student
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="schoolId != null">school_id,</if>
+            <if test="studentNo != null and studentNo != ''">student_no,</if>
+            <if test="realName != null and realName != ''">real_name,</if>
+            <if test="gender != null ">gender,</if>
+            <if test="classId != null">class_id,</if>
+            <if test="enrollYear != null">enroll_year,</if>
+            <if test="phone != null ">phone,</if>
+            <if test="guardianName != null ">guardian_name,</if>
+            <if test="guardianPhone != null ">guardian_phone,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null ">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="schoolId != null">#{schoolId},</if>
+            <if test="studentNo != null and studentNo != ''">#{studentNo},</if>
+            <if test="realName != null and realName != ''">#{realName},</if>
+            <if test="gender != null ">#{gender},</if>
+            <if test="classId != null">#{classId},</if>
+            <if test="enrollYear != null">#{enrollYear},</if>
+            <if test="phone != null ">#{phone},</if>
+            <if test="guardianName != null ">#{guardianName},</if>
+            <if test="guardianPhone != null ">#{guardianPhone},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null ">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdStudent" parameterType="XdStudent">
+        update xd_student
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="schoolId != null">school_id = #{schoolId},</if>
+            <if test="studentNo != null and studentNo != ''">student_no = #{studentNo},</if>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="gender != null ">gender = #{gender},</if>
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="enrollYear != null">enroll_year = #{enrollYear},</if>
+            <if test="phone != null ">phone = #{phone},</if>
+            <if test="guardianName != null ">guardian_name = #{guardianName},</if>
+            <if test="guardianPhone != null ">guardian_phone = #{guardianPhone},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null ">remark = #{remark},</if>
+        </trim>
+        where student_id = #{studentId}
+    </update>
+
+    <delete id="deleteXdStudentByStudentId" parameterType="Long">
+        update xd_student set del_flag = '2' where student_id = #{studentId}
+    </delete>
+
+    <delete id="deleteXdStudentByStudentIds" parameterType="String">
+        update xd_student set del_flag = '2' where student_id in 
+        <foreach item="studentId" collection="array" open="(" separator="," close=")">
+            #{studentId}
+        </foreach>
+    </delete>
+</mapper>

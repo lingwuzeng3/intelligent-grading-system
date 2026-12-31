@@ -1,0 +1,18 @@
+Windows Registry Editor Version 5.00
+
+; 允许 abc.efejy.com（http 与 https）访问本机扫描桥接（127.0.0.1:9090）
+; Edge 与 Chrome 同时生效；双击后选择“是”授权。改域名时把 abc.efejy.com 全部替换。
+; 注意：必须同时放行 http 和 https——公网站点是 https 时，只放 http 会被浏览器拦截，
+;       表现就是“桥接窗口已启动，但页面一直显示桥接未连接”。
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge\LocalNetworkAccessAllowedForUrls]
+"1"="http://abc.efejy.com"
+"2"="https://abc.efejy.com"
+"3"="http://abc.efejy.com/*"
+"4"="https://abc.efejy.com/*"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\LocalNetworkAccessAllowedForUrls]
+"1"="http://abc.efejy.com"
+"2"="https://abc.efejy.com"
+"3"="http://abc.efejy.com/*"
+"4"="https://abc.efejy.com/*"

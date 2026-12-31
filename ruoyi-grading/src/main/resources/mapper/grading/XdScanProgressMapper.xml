@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdScanProgressMapper">
+
+    <!-- 考试科目维度扫描进度 -->
+    <select id="selectCourseProgress" resultType="java.util.LinkedHashMap">
+        select ec.exam_course_id as examCourseId,
+               concat(ifnull(e.exam_name, ''), '-', ifnull(c.course_name, '')) as examCourseName,
+               g.grade_name as gradeName,
+               ifnull(p.planCount, 0) as planCount,
+               ifnull(p.absentCount, 0) as absentCount,
+               ifnull(s.sheetCount, 0) as sheetCount,
+               ifnull(s.uploadedCount, 0) as uploadedCount,
+               ifnull(s.recognizedCount, 0) as recognizedCount,
+               ifnull(s.failedCount, 0) as failedCount,
+               ifnull(s.abnormalCount, 0) as abnormalCount
+        from xd_exam_course ec
+        left join xd_exam e on e.exam_id = ec.exam_id
+        left join xd_course c on c.course_id = ec.course_id
+        left join xd_grade g on g.grade_id = ec.grade_id
+        left join (
+            select se.exam_course_id,
+                   count(1) as planCount,
+                   sum(case when se.exam_status = '2' then 1 else 0 end) as absentCount
+            from xd_student_exam se
+            join xd_student st on st.student_id = se.student_id and st.del_flag = '0'
+            where se.del_flag = '0'
+            <if test="limitClassIds != null">
+                and st.class_id in
+                <foreach item="classId" collection="limitClassIds" open="(" separator="," close=")">#{classId}</foreach>
+            </if>
+            group by se.exam_course_id
+        ) p on p.exam_course_id = ec.exam_course_id
+        left join (
+            select se.exam_course_id,
+                   count(sh.sheet_id) as sheetCount,
+                   count(distinct sh.student_id) as uploadedCount,
+                   sum(case when sh.scan_status = '1' then 1 else 0 end) as recognizedCount,
+                   sum(case when sh.scan_status = '2' then 1 else 0 end) as failedCount,
+                   sum(case when sh.abnormal_type is not null and sh.abnormal_type not in ('', '0') then 1 else 0 end) as abnormalCount
+            from xd_answer_sheet sh
+            join xd_student_exam se on se.stu_exam_id = sh.stu_exam_id and se.del_flag = '0'
+            <if test="limitClassIds != null">
+                left join xd_student st2 on st2.student_id = sh.student_id
+            </if>
+            where sh.del_flag = '0'
+            <if test="limitClassIds != null">
+                and (st2.class_id in
+                <foreach item="classId" collection="limitClassIds" open="(" separator="," close=")">#{classId}</foreach>
+                or (sh.student_id is null and sh.create_by = #{scopeUsername}))
+            </if>
+            group by se.exam_course_id
+        ) s on s.exam_course_id = ec.exam_course_id
+        where ec.del_flag = '0'
+        <if test="limitExamCourseIds != null">
+            and ec.exam_course_id in
+            <foreach item="examCourseId" collection="limitExamCourseIds" open="(" separator="," close=")">#{examCourseId}</foreach>
+        </if>
+        order by ec.create_time desc, ec.exam_course_id desc
+    </select>
+
+    <!-- 考试科目下按班级统计扫描进度 -->
+    <select id="selectClassProgress" resultType="java.util.LinkedHashMap">
+        select st.class_id as classId,
+               ifnull(cl.class_name, '未分班') as className,
+               count(distinct se.stu_exam_id) as planCount,
+               count(distinct case when se.exam_status = '2' then se.stu_exam_id end) as absentCount,
+               count(distinct case when sh.sheet_id is not null then se.student_id end) as uploadedCount,
+               sum(case when sh.scan_status = '1' then 1 else 0 end) as recognizedCount,
+               sum(case when sh.scan_status = '2' then 1 else 0 end) as failedCount
+        from xd_student_exam se
+        join xd_student st on st.student_id = se.student_id and st.del_flag = '0'
+        left join xd_class cl on cl.class_id = st.class_id
+        left join xd_answer_sheet sh on sh.stu_exam_id = se.stu_exam_id and sh.del_flag = '0'
+        where se.exam_course_id = #{examCourseId} and se.del_flag = '0'
+        <if test="limitClassIds != null">
+            and st.class_id in
+            <foreach item="classId" collection="limitClassIds" open="(" separator="," close=")">#{classId}</foreach>
+        </if>
+        group by st.class_id, cl.class_name
+        order by cl.class_name
+    </select>
+
+    <!-- 考试科目下按学生统计扫描进度 -->
+    <select id="selectStudentProgress" resultType="java.util.LinkedHashMap">
+        select se.stu_exam_id as stuExamId,
+               st.student_id as studentId,
+               st.student_no as studentNo,
+               st.real_name as studentName,
+               st.class_id as classId,
+               ifnull(cl.class_name, '未分班') as className,
+               se.exam_status as examStatus,
+               count(sh.sheet_id) as sheetCount,
+               sum(case when sh.scan_status = '1' then 1 else 0 end) as recognizedCount,
+               sum(case when sh.scan_status = '2' then 1 else 0 end) as failedCount
+        from xd_student_exam se
+        join xd_student st on st.student_id = se.student_id and st.del_flag = '0'
+        left join xd_class cl on cl.class_id = st.class_id
+        left join xd_answer_sheet sh on sh.stu_exam_id = se.stu_exam_id and sh.del_flag = '0'
+        where se.exam_course_id = #{examCourseId} and se.del_flag = '0'
+        <if test="classId != null">
+            and st.class_id = #{classId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and (st.student_no like concat('%', #{keyword}, '%') or st.real_name like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="limitClassIds != null">
+            and st.class_id in
+            <foreach item="classId" collection="limitClassIds" open="(" separator="," close=")">#{classId}</foreach>
+        </if>
+        group by se.stu_exam_id, st.student_id, st.student_no, st.real_name, st.class_id, cl.class_name, se.exam_status
+        order by cl.class_name, st.student_no
+    </select>
+
+    <!-- 同一学生同一考试科目存在多份答题卡（重号） -->
+    <sql id="duplicateStudentExam">
+        (sh.student_id, se.exam_course_id) in (
+            select sh2.student_id, se2.exam_course_id
+            from xd_answer_sheet sh2
+            join xd_student_exam se2 on se2.stu_exam_id = sh2.stu_exam_id and se2.del_flag = '0'
+            where sh2.del_flag = '0' and sh2.student_id is not null
+            group by sh2.student_id, se2.exam_course_id
+            having count(1) &gt; 1
+        )
+    </sql>
+
+    <!-- 异常答题卡队列：未匹配考号 / 重号 / 识别失败 -->
+    <select id="selectAbnormalSheets" resultType="java.util.LinkedHashMap">
+        select sh.sheet_id as sheetId,
+               sh.stu_exam_id as stuExamId,
+               sh.student_id as studentId,
+               sh.anon_no as anonNo,
+               st.student_no as studentNo,
+               st.real_name as studentName,
+               cl.class_name as className,
+               se.exam_course_id as examCourseId,
+               concat(ifnull(e.exam_name, ''), '-', ifnull(c.course_name, '')) as examCourseName,
+               sh.scan_status as scanStatus,
+               sh.abnormal_type as abnormalType,
+               sh.abnormal_remark as abnormalRemark,
+               sh.image_url as imageUrl,
+               sh.image_count as imageCount,
+               sh.scan_time as scanTime,
+               sh.scan_user as scanUser,
+               sh.create_by as createBy
+        from xd_answer_sheet sh
+        left join xd_student_exam se on se.stu_exam_id = sh.stu_exam_id and se.del_flag = '0'
+        left join xd_student st on st.student_id = sh.student_id and st.del_flag = '0'
+        left join xd_class cl on cl.class_id = st.class_id
+        left join xd_exam_course ec on ec.exam_course_id = se.exam_course_id
+        left join xd_exam e on e.exam_id = ec.exam_id
+        left join xd_course c on c.course_id = ec.course_id
+        where sh.del_flag = '0'
+        <if test="examCourseId != null">
+            and se.exam_course_id = #{examCourseId}
+        </if>
+        <choose>
+            <when test="failedType == 'unmatched'">
+                and sh.student_id is null
+            </when>
+            <when test="failedType == 'failed'">
+                and sh.scan_status = '2'
+            </when>
+            <when test="failedType == 'duplicate'">
+                and (sh.abnormal_type = '5' or <include refid="duplicateStudentExam"/>)
+            </when>
+            <otherwise>
+                and (sh.student_id is null or sh.scan_status = '2'
+                     or (sh.abnormal_type is not null and sh.abnormal_type not in ('', '0'))
+                     or <include refid="duplicateStudentExam"/>)
+            </otherwise>
+        </choose>
+        <if test="limitClassIds != null">
+            and (sh.student_id in (
+                select st2.student_id from xd_student st2 where st2.class_id in
+                <foreach item="classId" collection="limitClassIds" open="(" separator="," close=")">#{classId}</foreach>
+            ) or (sh.student_id is null and sh.create_by = #{scopeUsername}))
+        </if>
+        order by sh.sheet_id desc
+    </select>
+</mapper>

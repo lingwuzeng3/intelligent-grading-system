@@ -1,0 +1,77 @@
+# 数据源配置
+spring:
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: com.mysql.cj.jdbc.Driver
+        druid:
+            # 主库数据源
+            master:
+                url: jdbc:mysql://127.0.0.1:3306/intelligent-grading-system?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+                username: root
+                password: 123456
+            # 从库数据源
+            slave:
+                # 从数据源开关/默认关闭
+                enabled: false
+                url: 
+                username: 
+                password: 
+            # 初始连接数
+            # 设为 0：远程数据库短暂不可达时应用仍能启动，避免「启动即失败 → 公网后端丢失」；
+            # 连接由后台创建线程按 minIdle 补齐，数据库恢复后自动可用
+            initialSize: 0
+            # 最小连接池数量
+            minIdle: 10
+            # 最大连接池数量
+            maxActive: 20
+            # 配置获取连接等待超时的时间
+            maxWait: 10000
+            # 配置连接超时时间
+            connectTimeout: 30000
+            # 配置网络超时时间
+            socketTimeout: 60000
+            # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+            timeBetweenEvictionRunsMillis: 30000
+            # 配置一个连接在池中最小生存的时间，单位是毫秒
+            minEvictableIdleTimeMillis: 300000
+            # 配置一个连接在池中最大生存的时间，单位是毫秒
+            maxEvictableIdleTimeMillis: 900000
+            # 配置检测连接是否有效
+            validationQuery: SELECT 1 FROM DUAL
+            testWhileIdle: true
+            # 借出前校验：远程 MySQL 的空闲连接会被网络/服务端断开，
+            # 只靠 testWhileIdle 巡检的空档借到死连接会一直卡到 socketTimeout(60s)，
+            # 前端 60s 超时就报「系统接口请求超时」
+            testOnBorrow: true
+            testOnReturn: false
+            # 空闲连接心跳，提前发现并剔除失效连接（该值必须大于上面的巡检间隔）
+            keepAlive: true
+            keepAliveBetweenTimeMillis: 60000
+            # 获取连接失败时的重试次数
+            connectionErrorRetryAttempts: 3
+            # 连接失败后的重试间隔（毫秒）
+            timeBetweenConnectErrorMillis: 3000
+            # 连接失败不立即中断：初始化阶段不因一次失败直接抛错退出
+            breakAfterAcquireFailure: false
+            # 关闭 failFast：连接检测失败时不在启动阶段直接抛异常
+            failFast: false
+            webStatFilter: 
+                enabled: true
+            statViewServlet:
+                enabled: true
+                # 设置白名单，不填则允许所有访问
+                allow:
+                url-pattern: /druid/*
+                # 控制台管理用户名和密码
+                login-username: ruoyi
+                login-password: 123456
+            filter:
+                stat:
+                    enabled: true
+                    # 慢SQL记录
+                    log-slow-sql: true
+                    slow-sql-millis: 1000
+                    merge-sql: true
+                wall:
+                    config:
+                        multi-statement-allow: true

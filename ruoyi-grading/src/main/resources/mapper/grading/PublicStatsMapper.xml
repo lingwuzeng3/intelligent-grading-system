@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.PublicStatsMapper">
+
+    <!--
+      首页公开统计：一次查询返回所有计数。
+      统一过滤 del_flag = '0'，保证与各业务列表页口径一致（逻辑删除不计入）。
+    -->
+    <select id="selectOverview" resultType="java.util.Map">
+        select
+            (select count(*) from xd_school          where del_flag = '0') as schoolCount,
+            (select count(*) from xd_grade           where del_flag = '0') as gradeCount,
+            (select count(*) from xd_class           where del_flag = '0') as classCount,
+            (select count(*) from xd_course          where del_flag = '0') as courseCount,
+            (select count(*) from xd_teacher         where del_flag = '0') as teacherCount,
+            (select count(*) from xd_student         where del_flag = '0') as studentCount,
+            (select count(*) from xd_exam            where del_flag = '0') as examCount,
+            (select count(*) from xd_exam_course     where del_flag = '0') as examCourseCount,
+            (select count(*) from xd_exam_class      where del_flag = '0') as examClassCount,
+            (select count(*) from xd_student_exam    where del_flag = '0') as studentExamCount,
+            (select count(*) from xd_paper           where del_flag = '0') as paperCount,
+            (select count(*) from xd_question        where del_flag = '0' and paper_id = 0) as questionCount,
+            (select count(*) from xd_question_option where del_flag = '0') as questionOptionCount,
+            (select count(*) from xd_answer_sheet    where del_flag = '0') as answerSheetCount,
+            (select count(*) from xd_answer_detail   where del_flag = '0') as answerDetailCount,
+            (select count(*) from xd_subjective_score where del_flag = '0') as subjectiveScoreCount,
+            (select count(*) from xd_score_review    where del_flag = '0') as scoreReviewCount,
+            (select count(*) from xd_exam_score      where del_flag = '0') as examScoreCount,
+            (select count(*) from xd_exam_analysis   where del_flag = '0') as examAnalysisCount,
+            (select count(*) from xd_score_level     where del_flag = '0') as scoreLevelCount,
+            (select count(*) from xd_class_course    where del_flag = '0') as classCourseCount
+    </select>
+</mapper>

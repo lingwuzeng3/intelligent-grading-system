@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdQuestionMapper">
+    
+    <resultMap type="XdQuestion" id="XdQuestionResult">
+        <result property="questionId"    column="question_id"    />
+        <result property="paperId"    column="paper_id"    />
+        <result property="paperName" column="paper_name" />
+        <result property="parentId"    column="parent_id"    />
+        <result property="parentQuestionNo" column="parent_question_no" />
+        <result property="questionNo"    column="question_no"    />
+        <result property="questionType"    column="question_type"    />
+        <result property="content"    column="content"    />
+        <result property="answer"    column="answer"    />
+        <result property="score"    column="score"    />
+        <result property="analysis"    column="analysis"    />
+        <result property="difficulty"    column="difficulty"    />
+        <result property="category"    column="category"    />
+        <result property="tag"    column="tag"    />
+        <result property="stage"    column="stage"    />
+        <result property="sectionId"    column="section_id"    />
+        <result property="sectionName"    column="section_name"    />
+        <result property="imageUrl"    column="image_url"    />
+        <result property="answerSpace"    column="answer_space"    />
+        <result property="sourceQuestionId"    column="source_question_id"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdQuestionVo">
+        select t.question_id, t.paper_id, t.parent_id, t.question_no, t.question_type, t.content, t.answer, t.score, t.analysis, t.difficulty, t.category, t.tag, t.stage, t.section_id, t.image_url, t.answer_space, t.source_question_id, t.order_num, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, (select p.paper_name from xd_paper p where p.paper_id = t.paper_id) as paper_name, (select q.question_no from xd_question q where q.question_id = t.parent_id) as parent_question_no, (select s.section_name from xd_paper_section s where s.section_id = t.section_id) as section_name from xd_question t
+    </sql>
+
+    <select id="selectXdQuestionList" parameterType="XdQuestion" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        <where>  
+            <if test="paperId != null "> and paper_id = #{paperId}</if>
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="questionNo != null  and questionNo != ''"> and question_no like concat('%', #{questionNo}, '%')</if>
+            <if test="questionType != null and questionType != ''"> and question_type = #{questionType}</if>
+            <if test="content != null  and content != ''"> and content like concat('%', #{content}, '%')</if>
+            <if test="answer != null and answer != ''"> and answer = #{answer}</if>
+            <if test="analysis != null and analysis != ''"> and analysis = #{analysis}</if>
+            <if test="difficulty != null and difficulty != ''"> and difficulty = #{difficulty}</if>
+            <if test="category != null and category != ''"> and category = #{category}</if>
+            <if test="tag != null and tag != ''"> and tag = #{tag}</if>
+            and del_flag = '0'
+        </where>
+    </select>
+
+    <select id="selectXdQuestionByQuestionId" parameterType="Long" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        where question_id = #{questionId}
+    </select>
+
+    <select id="selectXdQuestionByQuestionIds" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        where t.question_id in
+        <foreach collection="questionIds" item="qid" open="(" separator="," close=")">#{qid}</foreach>
+    </select>
+
+    <select id="selectQuestionBankList" parameterType="XdQuestion" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        <where>
+            and t.paper_id = 0 and t.del_flag = '0'
+            <!-- 仅返回顶层题（阅读理解的文章/独立题），子题作为 children 由 service 组装 -->
+            and (t.parent_id = 0 or t.parent_id is null)
+            <if test="questionType != null and questionType != ''"> and t.question_type = #{questionType}</if>
+            <if test="difficulty != null and difficulty != ''"> and t.difficulty = #{difficulty}</if>
+            <if test="category != null and category != ''"> and t.category = #{category}</if>
+            <if test="tag != null and tag != ''"> and t.tag = #{tag}</if>
+            <if test="stage != null and stage != ''"> and t.stage = #{stage}</if>
+            <if test="content != null and content != ''"> and t.content like concat('%', #{content}, '%')</if>
+            <if test="sectionId != null"> and t.section_id = #{sectionId}</if>
+        </where>
+        order by t.question_id
+    </select>
+
+    <!-- 按大题统计题库可用小题数：普通复合题按「1 + 子题数」计入，材料父题只计其下小题 -->
+    <select id="selectBankSectionUnits" resultType="java.util.LinkedHashMap">
+        select t.tag as tag,
+               sum(case when t.question_type = '6'
+                        then (select count(*) from xd_question c
+                              where c.parent_id = t.question_id and c.del_flag = '0')
+                        else 1 + (select count(*) from xd_question c
+                                  where c.parent_id = t.question_id and c.del_flag = '0')
+                   end) as units
+        from xd_question t
+        where t.paper_id = 0 and t.del_flag = '0'
+          and (t.parent_id = 0 or t.parent_id is null)
+          and t.tag is not null and t.tag &lt;&gt; ''
+        <if test="category != null and category != ''"> and t.category = #{category}</if>
+        <if test="stage != null and stage != ''"> and t.stage = #{stage}</if>
+          <!-- 该大题存在「材料+小题」时，没有材料的孤立题不参与统计（与组卷口径一致） -->
+          and (t.question_type = '6'
+               or not exists (select 1 from xd_question m
+                              where m.paper_id = 0 and m.del_flag = '0' and m.question_type = '6'
+                                and m.tag = t.tag and m.category = t.category and m.stage = t.stage
+                                and exists (select 1 from xd_question mc
+                                            where mc.parent_id = m.question_id and mc.del_flag = '0'))
+               or exists (select 1 from xd_question tc
+                          where tc.parent_id = t.question_id and tc.del_flag = '0'))
+        group by t.tag
+    </select>
+
+    <!-- 题库导入去重：同科目、同学段、同题干视为同一道题 -->
+    <select id="countBankQuestionByContent" resultType="int">
+        select count(*) from xd_question t
+        where t.paper_id = 0 and t.del_flag = '0'
+          and (t.parent_id = 0 or t.parent_id is null)
+          and t.category &lt;=&gt; #{category}
+          and t.stage &lt;=&gt; #{stage}
+          and t.content = #{content}
+    </select>
+
+    <select id="selectBankContents" resultType="java.lang.String">
+        select t.content from xd_question t
+        where t.paper_id = 0 and t.del_flag = '0'
+          and (t.parent_id = 0 or t.parent_id is null)
+          and t.category &lt;=&gt; #{category}
+          and t.stage &lt;=&gt; #{stage}
+    </select>
+
+    <insert id="insertXdQuestionBatch" useGeneratedKeys="true" keyProperty="questionId">
+        insert into xd_question
+            (paper_id, parent_id, question_no, question_type, content, answer, score, analysis, category, tag, stage,
+             difficulty, image_url, answer_space, source_question_id, order_num, del_flag, create_by, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.paperId}, ifnull(#{item.parentId}, 0), #{item.questionNo}, #{item.questionType}, #{item.content},
+             #{item.answer}, #{item.score}, #{item.analysis}, #{item.category}, #{item.tag}, #{item.stage},
+             #{item.difficulty}, #{item.imageUrl}, #{item.answerSpace}, #{item.sourceQuestionId},
+             #{item.orderNum}, #{item.delFlag}, #{item.createBy}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <select id="selectSourceIdsByPaperId" resultType="java.lang.Long">
+        select t.source_question_id from xd_question t
+        where t.paper_id = #{paperId} and t.del_flag = '0' and t.source_question_id is not null
+    </select>
+
+    <select id="selectChildrenByParentIds" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        where t.paper_id = #{paperId} and t.del_flag = '0'
+          and t.parent_id in
+        <foreach collection="parentIds" item="pid" open="(" separator="," close=")">#{pid}</foreach>
+        order by t.order_num, t.question_id
+    </select>
+
+    <select id="selectChildCounts" resultType="java.util.Map">
+        select t.parent_id as parentId, count(*) as childCount from xd_question t
+        where t.paper_id = 0 and t.del_flag = '0' and t.parent_id &gt; 0
+          and t.category &lt;=&gt; #{category} and t.stage &lt;=&gt; #{stage}
+        group by t.parent_id
+    </select>
+
+    <update id="updateQuestionLayoutBatch">
+        update xd_question
+        set section_id = case question_id
+        <foreach collection="list" item="item">when #{item.questionId} then #{item.sectionId}</foreach>
+        end,
+        order_num = case question_id
+        <foreach collection="list" item="item">when #{item.questionId} then #{item.orderNum}</foreach>
+        end,
+        question_no = case question_id
+        <foreach collection="list" item="item">when #{item.questionId} then #{item.questionNo}</foreach>
+        end
+        where question_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.questionId}</foreach>
+    </update>
+
+    <update id="updateQuestionScoreBatch">
+        update xd_question
+        set score = case question_id
+        <foreach collection="list" item="item">when #{item.questionId} then #{item.score}</foreach>
+        end,
+        update_by = #{updateBy},
+        update_time = #{updateTime}
+        where question_id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">#{item.questionId}</foreach>
+    </update>
+
+    <insert id="insertXdQuestion" parameterType="XdQuestion" useGeneratedKeys="true" keyProperty="questionId">
+        insert into xd_question
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="paperId != null">paper_id,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="questionNo != null and questionNo != ''">question_no,</if>
+            <if test="questionType != null and questionType != ''">question_type,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="answer != null ">answer,</if>
+            <if test="score != null">score,</if>
+            <if test="analysis != null ">analysis,</if>
+            <if test="difficulty != null and difficulty != ''">difficulty,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="tag != null and tag != ''">tag,</if>
+            <if test="stage != null and stage != ''">stage,</if>
+            <if test="sectionId != null">section_id,</if>
+            <if test="imageUrl != null ">image_url,</if>
+            <if test="answerSpace != null">answer_space,</if>
+            <if test="sourceQuestionId != null">source_question_id,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null ">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null ">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="paperId != null">#{paperId},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="questionNo != null and questionNo != ''">#{questionNo},</if>
+            <if test="questionType != null and questionType != ''">#{questionType},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="answer != null ">#{answer},</if>
+            <if test="score != null">#{score},</if>
+            <if test="analysis != null ">#{analysis},</if>
+            <if test="difficulty != null and difficulty != ''">#{difficulty},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="tag != null and tag != ''">#{tag},</if>
+            <if test="stage != null and stage != ''">#{stage},</if>
+            <if test="sectionId != null">#{sectionId},</if>
+            <if test="imageUrl != null ">#{imageUrl},</if>
+            <if test="answerSpace != null">#{answerSpace},</if>
+            <if test="sourceQuestionId != null">#{sourceQuestionId},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null ">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null ">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateXdQuestion" parameterType="XdQuestion">
+        update xd_question
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="paperId != null">paper_id = #{paperId},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="questionNo != null and questionNo != ''">question_no = #{questionNo},</if>
+            <if test="questionType != null and questionType != ''">question_type = #{questionType},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="answer != null ">answer = #{answer},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="analysis != null ">analysis = #{analysis},</if>
+            <if test="difficulty != null and difficulty != ''">difficulty = #{difficulty},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="tag != null and tag != ''">tag = #{tag},</if>
+            <if test="stage != null and stage != ''">stage = #{stage},</if>
+            <if test="sectionId != null">section_id = #{sectionId},</if>
+            <if test="imageUrl != null ">image_url = #{imageUrl},</if>
+            <if test="answerSpace != null">answer_space = #{answerSpace},</if>
+            <if test="sourceQuestionId != null">source_question_id = #{sourceQuestionId},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="createBy != null ">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null ">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where question_id = #{questionId}
+    </update>
+
+    <delete id="deleteXdQuestionByQuestionId" parameterType="Long">
+        update xd_question set del_flag = '2' where question_id = #{questionId}
+    </delete>
+
+    <delete id="deleteXdQuestionByQuestionIds" parameterType="String">
+        update xd_question set del_flag = '2' where question_id in 
+        <foreach item="questionId" collection="array" open="(" separator="," close=")">
+            #{questionId}
+        </foreach>
+    </delete>
+
+    <select id="selectChildrenByParentId" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        where t.paper_id = #{paperId} and t.parent_id = #{parentId} and t.del_flag = '0'
+        order by t.order_num, t.question_id
+    </select>
+
+    <select id="selectByPaperIdAndSourceId" resultMap="XdQuestionResult">
+        <include refid="selectXdQuestionVo"/>
+        where t.paper_id = #{paperId} and t.source_question_id = #{sourceQuestionId} and t.del_flag = '0'
+        limit 1
+    </select>
+
+    <update id="updateQuestionLayout">
+        update xd_question
+        set section_id = #{sectionId,jdbcType=BIGINT}, order_num = #{orderNum,jdbcType=INTEGER}, question_no = #{questionNo,jdbcType=VARCHAR}
+        where question_id = #{questionId}
+    </update>
+
+    <update id="clearSectionByPaperId" parameterType="Long">
+        update xd_question set section_id = null where paper_id = #{paperId}
+    </update>
+
+    <update id="deleteXdQuestionByPaperId" parameterType="Long">
+        update xd_question set del_flag = '2' where paper_id = #{paperId} and del_flag = '0'
+    </update>
+</mapper>

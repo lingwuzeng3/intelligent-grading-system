@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysSiteConfigMapper">
+
+    <resultMap type="SiteConfig" id="SiteConfigResult">
+        <id     property="id"                        column="id"                        />
+        <result property="siteName"                  column="site_name"                 />
+        <result property="siteShortName"             column="site_short_name"           />
+        <result property="logo"                      column="logo"                      />
+        <result property="favicon"                   column="favicon"                   />
+        <result property="loginTitle"                column="login_title"               />
+        <result property="loginSubtitle"             column="login_subtitle"            />
+        <result property="loginCaption"              column="login_caption"             />
+        <result property="loginFooterCopyright"      column="login_footer_copyright"    />
+        <result property="loginFooterSupport"        column="login_footer_support"      />
+        <result property="loginFooterPhone"          column="login_footer_phone"        />
+        <result property="publicActionText"          column="public_action_text"        />
+        <result property="publicHomeTitle"           column="public_home_title"         />
+        <result property="publicHeroDescription"     column="public_hero_description"   />
+        <result property="publicProjectSectionTitle" column="public_project_section_title" />
+        <result property="publicFooterCopyright"     column="public_footer_copyright"   />
+        <result property="publicFooterRecordNo"      column="public_footer_record_no"   />
+        <result property="publicFooterPoliceNo"      column="public_footer_police_no"   />
+        <result property="contactPerson"             column="contact_person"            />
+        <result property="contactPhone"              column="contact_phone"             />
+        <result property="contactEmail"              column="contact_email"             />
+        <result property="contactWechat"             column="contact_wechat"            />
+        <result property="contactAddress"            column="contact_address"           />
+        <result property="sort"                      column="sort"                      />
+        <result property="status"                    column="status"                    />
+        <result property="isDefault"                 column="is_default"                />
+        <result property="createBy"                  column="create_by"                 />
+        <result property="createTime"                column="create_time"               />
+        <result property="updateBy"                  column="update_by"                 />
+        <result property="updateTime"                column="update_time"               />
+        <result property="remark"                    column="remark"                    />
+    </resultMap>
+
+    <sql id="selectSiteConfigVo">
+        select id, site_name, site_short_name, logo, favicon, login_title, login_subtitle, login_caption,
+               login_footer_copyright, login_footer_support, login_footer_phone,
+               public_action_text, public_home_title, public_hero_description, public_project_section_title,
+               public_footer_copyright, public_footer_record_no, public_footer_police_no,
+               contact_person, contact_phone, contact_email, contact_wechat, contact_address,
+               sort, status, is_default, create_by, create_time, update_by, update_time, remark
+        from site_config
+    </sql>
+
+    <select id="selectSiteConfigList" parameterType="SiteConfig" resultMap="SiteConfigResult">
+        <include refid="selectSiteConfigVo"/>
+        <where>
+            <if test="siteName != null and siteName != ''">
+                AND site_name like concat('%', #{siteName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="isDefault != null and isDefault != ''">
+                AND is_default = #{isDefault}
+            </if>
+        </where>
+        order by sort asc, id asc
+    </select>
+
+    <select id="selectSiteConfigById" parameterType="Long" resultMap="SiteConfigResult">
+        <include refid="selectSiteConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 当前生效配置：优先默认标记(Y)，再取正常启用、排序最前的记录 -->
+    <select id="selectActiveSiteConfig" resultMap="SiteConfigResult">
+        <include refid="selectSiteConfigVo"/>
+        where status = '0'
+        order by is_default desc, sort asc, id asc
+        limit 1
+    </select>
+
+    <insert id="insertSiteConfig" parameterType="SiteConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into site_config (
+            <if test="siteName != null and siteName != ''">site_name,</if>
+            <if test="siteShortName != null">site_short_name,</if>
+            <if test="logo != null">logo,</if>
+            <if test="favicon != null">favicon,</if>
+            <if test="loginTitle != null">login_title,</if>
+            <if test="loginSubtitle != null">login_subtitle,</if>
+            <if test="loginCaption != null">login_caption,</if>
+            <if test="loginFooterCopyright != null">login_footer_copyright,</if>
+            <if test="loginFooterSupport != null">login_footer_support,</if>
+            <if test="loginFooterPhone != null">login_footer_phone,</if>
+            <if test="publicActionText != null">public_action_text,</if>
+            <if test="publicHomeTitle != null">public_home_title,</if>
+            <if test="publicHeroDescription != null">public_hero_description,</if>
+            <if test="publicProjectSectionTitle != null">public_project_section_title,</if>
+            <if test="publicFooterCopyright != null">public_footer_copyright,</if>
+            <if test="publicFooterRecordNo != null">public_footer_record_no,</if>
+            <if test="publicFooterPoliceNo != null">public_footer_police_no,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="contactEmail != null">contact_email,</if>
+            <if test="contactWechat != null">contact_wechat,</if>
+            <if test="contactAddress != null">contact_address,</if>
+            <if test="sort != null">sort,</if>
+            <if test="status != null">status,</if>
+            <if test="isDefault != null">is_default,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            create_time
+        )values(
+            <if test="siteName != null and siteName != ''">#{siteName},</if>
+            <if test="siteShortName != null">#{siteShortName},</if>
+            <if test="logo != null">#{logo},</if>
+            <if test="favicon != null">#{favicon},</if>
+            <if test="loginTitle != null">#{loginTitle},</if>
+            <if test="loginSubtitle != null">#{loginSubtitle},</if>
+            <if test="loginCaption != null">#{loginCaption},</if>
+            <if test="loginFooterCopyright != null">#{loginFooterCopyright},</if>
+            <if test="loginFooterSupport != null">#{loginFooterSupport},</if>
+            <if test="loginFooterPhone != null">#{loginFooterPhone},</if>
+            <if test="publicActionText != null">#{publicActionText},</if>
+            <if test="publicHomeTitle != null">#{publicHomeTitle},</if>
+            <if test="publicHeroDescription != null">#{publicHeroDescription},</if>
+            <if test="publicProjectSectionTitle != null">#{publicProjectSectionTitle},</if>
+            <if test="publicFooterCopyright != null">#{publicFooterCopyright},</if>
+            <if test="publicFooterRecordNo != null">#{publicFooterRecordNo},</if>
+            <if test="publicFooterPoliceNo != null">#{publicFooterPoliceNo},</if>
+            <if test="contactPerson != null">#{contactPerson},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="contactEmail != null">#{contactEmail},</if>
+            <if test="contactWechat != null">#{contactWechat},</if>
+            <if test="contactAddress != null">#{contactAddress},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="status != null">#{status},</if>
+            <if test="isDefault != null">#{isDefault},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateSiteConfig" parameterType="SiteConfig">
+        update site_config
+        <set>
+            <if test="siteName != null and siteName != ''">site_name = #{siteName},</if>
+            <if test="siteShortName != null">site_short_name = #{siteShortName},</if>
+            <if test="logo != null">logo = #{logo},</if>
+            <if test="favicon != null">favicon = #{favicon},</if>
+            <if test="loginTitle != null">login_title = #{loginTitle},</if>
+            <if test="loginSubtitle != null">login_subtitle = #{loginSubtitle},</if>
+            <if test="loginCaption != null">login_caption = #{loginCaption},</if>
+            <if test="loginFooterCopyright != null">login_footer_copyright = #{loginFooterCopyright},</if>
+            <if test="loginFooterSupport != null">login_footer_support = #{loginFooterSupport},</if>
+            <if test="loginFooterPhone != null">login_footer_phone = #{loginFooterPhone},</if>
+            <if test="publicActionText != null">public_action_text = #{publicActionText},</if>
+            <if test="publicHomeTitle != null">public_home_title = #{publicHomeTitle},</if>
+            <if test="publicHeroDescription != null">public_hero_description = #{publicHeroDescription},</if>
+            <if test="publicProjectSectionTitle != null">public_project_section_title = #{publicProjectSectionTitle},</if>
+            <if test="publicFooterCopyright != null">public_footer_copyright = #{publicFooterCopyright},</if>
+            <if test="publicFooterRecordNo != null">public_footer_record_no = #{publicFooterRecordNo},</if>
+            <if test="publicFooterPoliceNo != null">public_footer_police_no = #{publicFooterPoliceNo},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="contactEmail != null">contact_email = #{contactEmail},</if>
+            <if test="contactWechat != null">contact_wechat = #{contactWechat},</if>
+            <if test="contactAddress != null">contact_address = #{contactAddress},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isDefault != null">is_default = #{isDefault},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

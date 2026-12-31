@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdPaperSectionMapper">
+
+    <resultMap type="XdPaperSection" id="XdPaperSectionResult">
+        <result property="sectionId"    column="section_id"    />
+        <result property="paperId"    column="paper_id"    />
+        <result property="sectionName"    column="section_name"    />
+        <result property="sectionDesc"    column="section_desc"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectXdPaperSectionVo">
+        select section_id, paper_id, section_name, section_desc, order_num, create_by, create_time, update_by, update_time
+        from xd_paper_section
+    </sql>
+
+    <select id="selectXdPaperSectionByPaperId" parameterType="Long" resultMap="XdPaperSectionResult">
+        <include refid="selectXdPaperSectionVo"/>
+        where paper_id = #{paperId}
+        order by order_num, section_id
+    </select>
+
+    <insert id="insertXdPaperSection" parameterType="XdPaperSection" useGeneratedKeys="true" keyProperty="sectionId">
+        insert into xd_paper_section
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="paperId != null">paper_id,</if>
+            <if test="sectionName != null and sectionName != ''">section_name,</if>
+            <if test="sectionDesc != null">section_desc,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="paperId != null">#{paperId},</if>
+            <if test="sectionName != null and sectionName != ''">#{sectionName},</if>
+            <if test="sectionDesc != null">#{sectionDesc},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateXdPaperSection" parameterType="XdPaperSection">
+        update xd_paper_section
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sectionName != null and sectionName != ''">section_name = #{sectionName},</if>
+            <if test="sectionDesc != null">section_desc = #{sectionDesc},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where section_id = #{sectionId}
+    </update>
+
+    <delete id="deleteXdPaperSectionById" parameterType="Long">
+        delete from xd_paper_section where section_id = #{sectionId}
+    </delete>
+
+    <delete id="deleteXdPaperSectionByPaperId" parameterType="java.util.Map">
+        delete from xd_paper_section
+        where paper_id = #{paperId}
+        <if test="sectionIds != null and sectionIds.size() > 0">
+            and section_id not in
+            <foreach item="sectionId" collection="sectionIds" open="(" separator="," close=")">
+                #{sectionId}
+            </foreach>
+        </if>
+    </delete>
+</mapper>

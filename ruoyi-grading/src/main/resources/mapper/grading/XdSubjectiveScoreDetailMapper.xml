@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.grading.mapper.XdSubjectiveScoreDetailMapper">
+
+    <resultMap type="XdSubjectiveScoreDetail" id="XdSubjectiveScoreDetailResult">
+        <result property="detailId"     column="detail_id"      />
+        <result property="subjectiveId" column="subjective_id"  />
+        <result property="sheetId"      column="sheet_id"       />
+        <result property="questionId"   column="question_id"    />
+        <result property="taskId"       column="task_id"        />
+        <result property="reviewRound"  column="review_round"   />
+        <result property="teacherId"    column="teacher_id"     />
+        <result property="score"        column="score"          />
+        <result property="scoreSource"  column="score_source"   />
+        <result property="isArbiter"    column="is_arbiter"     />
+        <result property="delFlag"      column="del_flag"       />
+        <result property="createBy"     column="create_by"      />
+        <result property="createTime"   column="create_time"    />
+        <result property="updateBy"     column="update_by"      />
+        <result property="updateTime"   column="update_time"    />
+        <result property="remark"       column="remark"         />
+        <result property="teacherName"  column="teacher_name"   />
+        <result property="questionNo"   column="question_no"    />
+    </resultMap>
+
+    <sql id="selectXdSubjectiveScoreDetailVo">
+        select t.detail_id, t.subjective_id, t.sheet_id, t.question_id, t.task_id, t.review_round, t.teacher_id,
+               t.score, t.score_source, t.is_arbiter, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, t.remark,
+               (select u.nick_name from sys_user u where u.user_id = t.teacher_id) as teacher_name,
+               (select q.question_no from xd_question q where q.question_id = t.question_id) as question_no
+        from xd_subjective_score_detail t
+    </sql>
+
+    <select id="selectXdSubjectiveScoreDetailByDetailId" parameterType="Long" resultMap="XdSubjectiveScoreDetailResult">
+        <include refid="selectXdSubjectiveScoreDetailVo"/>
+        where t.detail_id = #{detailId}
+    </select>
+
+    <select id="selectXdSubjectiveScoreDetailList" parameterType="XdSubjectiveScoreDetail" resultMap="XdSubjectiveScoreDetailResult">
+        <include refid="selectXdSubjectiveScoreDetailVo"/>
+        <where>
+            <if test="subjectiveId != null "> and t.subjective_id = #{subjectiveId}</if>
+            <if test="sheetId != null "> and t.sheet_id = #{sheetId}</if>
+            <if test="questionId != null "> and t.question_id = #{questionId}</if>
+            <if test="taskId != null "> and t.task_id = #{taskId}</if>
+            <if test="teacherId != null "> and t.teacher_id = #{teacherId}</if>
+            and t.del_flag = '0'
+        </where>
+        order by t.review_round, t.detail_id
+    </select>
+
+    <insert id="insertXdSubjectiveScoreDetail" parameterType="XdSubjectiveScoreDetail" useGeneratedKeys="true" keyProperty="detailId">
+        insert into xd_subjective_score_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="subjectiveId != null">subjective_id,</if>
+            <if test="sheetId != null">sheet_id,</if>
+            <if test="questionId != null">question_id,</if>
+            <if test="taskId != null">task_id,</if>
+            <if test="reviewRound != null">review_round,</if>
+            <if test="teacherId != null">teacher_id,</if>
+            <if test="score != null">score,</if>
+            <if test="scoreSource != null">score_source,</if>
+            <if test="isArbiter != null">is_arbiter,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="subjectiveId != null">#{subjectiveId},</if>
+            <if test="sheetId != null">#{sheetId},</if>
+            <if test="questionId != null">#{questionId},</if>
+            <if test="taskId != null">#{taskId},</if>
+            <if test="reviewRound != null">#{reviewRound},</if>
+            <if test="teacherId != null">#{teacherId},</if>
+            <if test="score != null">#{score},</if>
+            <if test="scoreSource != null">#{scoreSource},</if>
+            <if test="isArbiter != null">#{isArbiter},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateXdSubjectiveScoreDetail" parameterType="XdSubjectiveScoreDetail">
+        update xd_subjective_score_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="score != null">score = #{score},</if>
+            <if test="scoreSource != null">score_source = #{scoreSource},</if>
+            <if test="isArbiter != null">is_arbiter = #{isArbiter},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where detail_id = #{detailId}
+    </update>
+
+    <delete id="deleteXdSubjectiveScoreDetailBySheetAndQuestion">
+        update xd_subjective_score_detail set del_flag = '2'
+        where sheet_id = #{sheetId}
+        <if test="questionId != null">
+            and question_id = #{questionId}
+        </if>
+    </delete>
+
+</mapper>
