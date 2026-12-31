@@ -1,115 +1,148 @@
-<p align="center">
-	<img alt="logo" src="https://oscimg.oschina.net/oscnet/up-d3d0a9303e11d522a06cd263f3079027715.png">
-</p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">RuoYi v3.9.2</h1>
-<h4 align="center">基于SpringBoot+Vue前后端分离的Java快速开发框架</h4>
-<p align="center">
-	<a href="https://gitee.com/y_project/RuoYi-Vue/stargazers"><img src="https://gitee.com/y_project/RuoYi-Vue/badge/star.svg?theme=dark"></a>
-	<a href="https://gitee.com/y_project/RuoYi-Vue"><img src="https://img.shields.io/badge/RuoYi-v3.9.2-brightgreen.svg"></a>
-	<a href="https://gitee.com/y_project/RuoYi-Vue/blob/master/LICENSE"><img src="https://img.shields.io/github/license/mashape/apistatus.svg"></a>
-</p>
+# 智能阅卷系统（Intelligent Grading System）
 
-## 平台简介
+基于 **RuoYi v3.9.2** 前后端分离架构二次开发的学校级全链路智能阅卷平台，覆盖**考务组织 → 试卷导入与组卷 → 答卷扫描/拍照采集 → OMR/OCR/AI 智能识别预评 → 教师在线阅卷与复核 → 成绩汇总与数据大屏**完整闭环。
 
-若依是一套全部开源的快速开发平台，毫无保留给个人及企业免费使用。
+---
 
-* 前端采用Vue、Element UI。
-* 后端采用Spring Boot、Spring Security、Redis & Jwt。
-* 权限认证使用Jwt，支持多终端认证系统。
-* 支持加载动态权限菜单，多方式轻松权限控制。
-* 高效率开发，使用代码生成器可以一键生成前后端代码。
-* 阿里云折扣场：[点我进入](http://aly.ruoyi.vip)，腾讯云秒杀场：[点我进入](http://txy.ruoyi.vip)&nbsp;&nbsp;
+## 一、核心功能
 
-# 版本分支
+### 1. 基础教务与考务管理
+- **基础台账**：学校、年级、班级、课程、教师、学生及班级授课分配管理。
+- **考试组织**：考试计划、考试科目、参考班级、学生参考登记与考场座位管理。
 
-RuoYi-Vue 后端项目提供 Spring Boot 2.x / 3.x / 4.x 多版本分支的并行维护。
+### 2. 试卷组卷与文档导入
+- **试卷与题库**：支持试卷模板、大题结构、单选/多选/填空/简答/作文题目与选项维护，提供可视化组卷与试卷预览。
+- **Word / PDF 试卷解析导入**：内置 Apache POI（`.docx`）与 PDFBox（`.pdf`）解析引擎，图片型 PDF 支持逐页渲染后通过 OCR 提取题干。
 
-| 名称              | 说明                      | 地址                                                    |
-| :---------------- | :------------------------ | :------------------------------------------------------ |
-| master 默认分支   | Spring Boot 4.x (JDK 17+) | https://gitee.com/y_project/RuoYi-Vue                   |
-| springboot3 分支  | Spring Boot 3.x (JDK 17+) | https://gitee.com/y_project/RuoYi-Vue/tree/springboot3  |
-| springboot2 分支  | Spring Boot 2.x (JDK 8+)  | https://gitee.com/y_project/RuoYi-Vue/tree/springboot2  |  
+### 3. 双通道答卷采集
+- **PC 扫描工作台**：浏览器通过 WebSocket 连接本机 `python-service/scanner-bridge`（支持 WIA / TWAIN / 摄像头驱动），将高速扫描仪采集的答卷图像上传至后端。
+- **移动端拍照上传**：教师可通过 `RuoYi-App` 手机端直接连续拍照上传答题卡，并处理待认领、重复卷等异常卷。
 
-RuoYi-Vue 前端项目提供 Vue 2.x / 3.x / JavaScript TypeScript 版本均可混用搭配
+### 4. OMR + OCR + AI 混合智能识别
+- **离线考号识别**：集成 `ZXing` 离线识别答题卡条码/二维码，自动匹配考生参考记录。
+- **客观题 OMR 自动判分**：支持答题卡 OMR 模板标定、图像几何纠偏、模板对齐、涂点定位与按块切图，自动完成客观题判分。
+- **手写体 OCR 与主观题 AI 预评**：
+  - 集成腾讯云 OCR 识别填空题与手写内容；
+  - 集成 OpenAI 兼容大模型接口（默认 DeepSeek）对简答/作文题进行 AI 预评分并生成评语建议；
+  - 遵循 **“AI 仅作建议，教师拥有最终定稿权”** 原则，未配置密钥时自动安全降级，不影响人工阅卷流程。
 
-| 项目名称      | **RuoYi-Vue** | **RuoYi-Vue3** | **RuoYi-Vue3-TypeScript**   |
-| :---          | :---          | :---           | :---                        |
-| **前端框架**  | Vue 2        | Vue 3          | Vue 3                       |
-| **脚本语言**  | JavaScript   | JavaScript     | TypeScript                  |
-| **构建工具**  | Vue CLI      | Vite           | Vite                        |
-| **UI 组件库** | Element UI   | Element Plus   | Element Plus                |
-| **状态管理**  | Vuex         | Pinia          | Pinia                       |
-| **路由管理**  | Vue Router 3 | Vue Router 4   | Vue Router 4                |
-| **核心特点**  | 1. 技术栈经典稳定<br>2. 社区资料丰富<br>3. 当前维护重心已转移 | 1. 现代前端技术栈<br>2. 开发体验与性能更优<br>3. 官方主推的活跃版本 | 1. 类型加持，减少沟通成本<br>2. 开发时有提示，效率更高<br>3. 多人协作企业级开发项目 |
-| **仓库地址**  | [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue) | [RuoYi-Vue3](https://gitcode.com/yangzongzhuan/RuoYi-Vue3) | [RuoYi-Vue3-TypeScript](https://gitcode.com/yangzongzhuan/RuoYi-Vue3/tree/typescript) |
+### 5. 阅卷分工与在线评阅
+- 支持阅卷题组、任务分配、主观题评分、评分复核/仲裁及任务消息通知。
+- 提供 PC 端与移动端两套阅卷工作台，满足不同场景下的批阅与复核需求。
 
-## 内置功能
+### 6. 成绩汇总、学情分析与数据大屏
+- 自动从作答明细汇总各科及总分、排名与成绩等级，生成班级成绩分析报表。
+- 提供实时扫描进度看板、公开统计接口与 ECharts 可视化数据大屏。
 
-1.  用户管理：用户是系统操作者，该功能主要完成系统用户配置。
-2.  部门管理：配置系统组织机构（公司、部门、小组），树结构展现支持数据权限。
-3.  岗位管理：配置系统用户所属担任职务。
-4.  菜单管理：配置系统菜单，操作权限，按钮权限标识等。
-5.  角色管理：角色菜单权限分配、设置角色按机构进行数据范围权限划分。
-6.  字典管理：对系统中经常使用的一些较为固定的数据进行维护。
-7.  参数管理：对系统动态配置常用参数。
-8.  通知公告：系统通知公告信息发布维护。
-9.  操作日志：系统正常操作日志记录和查询；系统异常信息日志记录和查询。
-10. 登录日志：系统登录日志记录查询包含登录异常。
-11. 在线用户：当前系统中活跃用户状态监控。
-12. 定时任务：在线（添加、修改、删除)任务调度包含执行结果日志。
-13. 代码生成：前后端代码的生成（java、html、xml、sql）支持CRUD下载 。
-14. 系统接口：根据业务代码自动生成相关的api接口文档。
-15. 服务监控：监视当前系统CPU、内存、磁盘、堆栈等相关信息。
-16. 缓存监控：对系统的缓存信息查询，命令统计等。
-17. 在线构建器：拖动表单元素生成相应的HTML代码。
-18. 连接池监视：监视当前系统数据库连接池状态，可进行分析SQL找出系统性能瓶颈。
+---
 
-## 在线体验
+## 二、技术栈与整体架构
 
-- admin/admin123  
-- 陆陆续续收到一些打赏，为了更好的体验已用于演示服务器升级。谢谢各位小伙伴。
+| 模块 / 端 | 目录 | 核心技术 |
+|---|---|---|
+| **Java 后端** | `ruoyi-admin`、`ruoyi-grading` 等 7 个 Maven 模块 | Java 17、Spring Boot 4.0.3、MyBatis、MySQL 8.0、Redis、Druid、Spring Security、JWT、SpringDoc |
+| **PC 管理端** | `ruoyi-ui` | Vue 2.6、Element UI、Vuex、Vue Router、ECharts 5、PDF.js、Three.js |
+| **移动端 App** | `RuoYi-App` | uni-app（Vue 2）、uni-ui（聚焦打分、复核、拍照上传、成绩概览） |
+| **本地扫描桥接** | `python-service/scanner-bridge` | Python 3、WebSocket（`127.0.0.1:9090`）、WIA/TWAIN 驱动（附 Windows x64/x86 部署包） |
+| **文档与数据库** | `doc/`、`sql/` | 详细设计说明书、数据库设计说明书、移动端规划、全量初始化 SQL |
 
-演示地址：http://vue.ruoyi.vip  
-文档地址：http://doc.ruoyi.vip
+---
 
-## 演示图
+## 三、项目目录结构
 
-<table>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/cd1f90be5f2684f4560c9519c0f2a232ee8.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/1cbcf0e6f257c7d3a063c0e3f2ff989e4b3.jpg"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-8074972883b5ba0622e13246738ebba237a.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-9f88719cdfca9af2e58b352a20e23d43b12.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-39bf2584ec3a529b0d5a3b70d15c9b37646.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-936ec82d1f4872e1bc980927654b6007307.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-b2d62ceb95d2dd9b3fbe157bb70d26001e9.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-d67451d308b7a79ad6819723396f7c3d77a.png"/></td>
-    </tr>	 
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/5e8c387724954459291aafd5eb52b456f53.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/644e78da53c2e92a95dfda4f76e6d117c4b.jpg"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-8370a0d02977eebf6dbf854c8450293c937.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-49003ed83f60f633e7153609a53a2b644f7.png"/></td>
-    </tr>
-	<tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-d4fe726319ece268d4746602c39cffc0621.png"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-c195234bbcd30be6927f037a6755e6ab69c.png"/></td>
-    </tr>
-    <tr>
-        <td><img src="https://oscimg.oschina.net/oscnet/b6115bc8c31de52951982e509930b20684a.jpg"/></td>
-        <td><img src="https://oscimg.oschina.net/oscnet/up-5e4daac0bb59612c5038448acbcef235e3a.png"/></td>
-    </tr>
-</table>
+```text
+intelligent-grading/
+├── ruoyi-admin/                 # 后端启动模块、Web 入口、全局配置与扫描桥接拉起器
+├── ruoyi-grading/               # 智能阅卷核心业务模块（考务/组卷/OMR/OCR/AI预评/阅卷/分析/大屏）
+├── ruoyi-system/                # 若依系统管理（用户/角色/菜单/字典/参数/通知）
+├── ruoyi-framework/             # 框架核心（安全认证/权限/数据源/拦截器）
+├── ruoyi-common/                # 通用工具类、基础实体与常量
+├── ruoyi-quartz/                # 定时任务模块
+├── ruoyi-generator/             # 代码生成模块
+├── ruoyi-ui/                    # PC 管理端（Vue 2 + Element UI）
+├── RuoYi-App/                   # 教师移动端（uni-app）
+├── python-service/              # Windows 本地扫描仪 WebSocket 桥接服务与教学案例
+├── sql/                         # MySQL 全量建表与初始数据脚本（intelligent-grading-system.sql）
+├── doc/                         # 详细设计说明书、数据库设计说明书、移动端功能规划
+├── start-backend.bat            # Windows 免 IDE 一键启动后端脚本（自动拉起本机 Redis）
+├── start-frontend.bat           # Windows 一键启动前端脚本
+└── pom.xml                      # Maven 父工程配置
+```
 
+---
 
-## 若依前后端分离交流群
+## 四、本地快速运行指南
 
-QQ群： [![加入QQ群](https://img.shields.io/badge/已满-937441-blue.svg)](https://jq.qq.com/?_wv=1027&k=5bVB1og) [![加入QQ群](https://img.shields.io/badge/已满-887144332-blue.svg)](https://jq.qq.com/?_wv=1027&k=5eiA4DH) [![加入QQ群](https://img.shields.io/badge/已满-180251782-blue.svg)](https://jq.qq.com/?_wv=1027&k=5AxMKlC) [![加入QQ群](https://img.shields.io/badge/已满-104180207-blue.svg)](https://jq.qq.com/?_wv=1027&k=51G72yr) [![加入QQ群](https://img.shields.io/badge/已满-186866453-blue.svg)](https://jq.qq.com/?_wv=1027&k=VvjN2nvu) [![加入QQ群](https://img.shields.io/badge/已满-201396349-blue.svg)](https://jq.qq.com/?_wv=1027&k=5vYAqA05) [![加入QQ群](https://img.shields.io/badge/已满-101456076-blue.svg)](https://jq.qq.com/?_wv=1027&k=kOIINEb5) [![加入QQ群](https://img.shields.io/badge/已满-101539465-blue.svg)](https://jq.qq.com/?_wv=1027&k=UKtX5jhs) [![加入QQ群](https://img.shields.io/badge/已满-264312783-blue.svg)](https://jq.qq.com/?_wv=1027&k=EI9an8lJ) [![加入QQ群](https://img.shields.io/badge/已满-167385320-blue.svg)](https://jq.qq.com/?_wv=1027&k=SWCtLnMz) [![加入QQ群](https://img.shields.io/badge/已满-104748341-blue.svg)](https://jq.qq.com/?_wv=1027&k=96Dkdq0k) [![加入QQ群](https://img.shields.io/badge/已满-160110482-blue.svg)](https://jq.qq.com/?_wv=1027&k=0fsNiYZt) [![加入QQ群](https://img.shields.io/badge/已满-170801498-blue.svg)](https://jq.qq.com/?_wv=1027&k=7xw4xUG1) [![加入QQ群](https://img.shields.io/badge/已满-108482800-blue.svg)](https://jq.qq.com/?_wv=1027&k=eCx8eyoJ) [![加入QQ群](https://img.shields.io/badge/已满-101046199-blue.svg)](https://jq.qq.com/?_wv=1027&k=SpyH2875) [![加入QQ群](https://img.shields.io/badge/已满-136919097-blue.svg)](https://jq.qq.com/?_wv=1027&k=tKEt51dz) [![加入QQ群](https://img.shields.io/badge/已满-143961921-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=0vBbSb0ztbBgVtn3kJS-Q4HUNYwip89G&authKey=8irq5PhutrZmWIvsUsklBxhj57l%2F1nOZqjzigkXZVoZE451GG4JHPOqW7AW6cf0T&noverify=0&group_code=143961921) [![加入QQ群](https://img.shields.io/badge/已满-174951577-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=ZFAPAbp09S2ltvwrJzp7wGlbopsc0rwi&authKey=HB2cxpxP2yspk%2Bo3WKTBfktRCccVkU26cgi5B16u0KcAYrVu7sBaE7XSEqmMdFQp&noverify=0&group_code=174951577) [![加入QQ群](https://img.shields.io/badge/已满-161281055-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Fn2aF5IHpwsy8j6VlalNJK6qbwFLFHat&authKey=uyIT%2B97x2AXj3odyXpsSpVaPMC%2Bidw0LxG5MAtEqlrcBcWJUA%2FeS43rsF1Tg7IRJ&noverify=0&group_code=161281055) [![加入QQ群](https://img.shields.io/badge/已满-138988063-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=XIzkm_mV2xTsUtFxo63bmicYoDBA6Ifm&authKey=dDW%2F4qsmw3x9govoZY9w%2FoWAoC4wbHqGal%2BbqLzoS6VBarU8EBptIgPKN%2FviyC8j&noverify=0&group_code=138988063) [![加入QQ群](https://img.shields.io/badge/已满-151450850-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=DkugnCg68PevlycJSKSwjhFqfIgrWWwR&authKey=pR1Pa5lPIeGF%2FFtIk6d%2FGB5qFi0EdvyErtpQXULzo03zbhopBHLWcuqdpwY241R%2F&noverify=0&group_code=151450850) [![加入QQ群](https://img.shields.io/badge/已满-224622315-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=F58bgRa-Dp-rsQJThiJqIYv8t4-lWfXh&authKey=UmUs4CVG5OPA1whvsa4uSespOvyd8%2FAr9olEGaWAfdLmfKQk%2FVBp2YU3u2xXXt76&noverify=0&group_code=224622315) [![加入QQ群](https://img.shields.io/badge/已满-287842588-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=Nxb2EQ5qozWa218Wbs7zgBnjLSNk_tVT&authKey=obBKXj6SBKgrFTJZx0AqQnIYbNOvBB2kmgwWvGhzxR67RoRr84%2Bus5OadzMcdJl5&noverify=0&group_code=287842588) [![加入QQ群](https://img.shields.io/badge/已满-187944233-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=numtK1M_I4eVd2Gvg8qtbuL8JgX42qNh&authKey=giV9XWMaFZTY%2FqPlmWbkB9g3fi0Ev5CwEtT9Tgei0oUlFFCQLDp4ozWRiVIzubIm&noverify=0&group_code=187944233) [![加入QQ群](https://img.shields.io/badge/已满-228578329-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=G6r5KGCaa3pqdbUSXNIgYloyb8e0_L0D&authKey=4w8tF1eGW7%2FedWn%2FHAypQksdrML%2BDHolQSx7094Agm7Luakj9EbfPnSTxSi2T1LQ&noverify=0&group_code=228578329) [![加入QQ群](https://img.shields.io/badge/已满-191164766-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=GsOo-OLz53J8y_9TPoO6XXSGNRTgbFxA&authKey=R7Uy%2Feq%2BZsoKNqHvRKhiXpypW7DAogoWapOawUGHokJSBIBIre2%2FoiAZeZBSLuBc&noverify=0&group_code=191164766) [![加入QQ群](https://img.shields.io/badge/已满-174569686-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=PmYavuzsOthVqfdAPbo4uAeIbu7Ttjgc&authKey=p52l8%2FXa4PS1JcEmS3VccKSwOPJUZ1ZfQ69MEKzbrooNUljRtlKjvsXf04bxNp3G&noverify=0&group_code=174569686) [![加入QQ群](https://img.shields.io/badge/127358632-blue.svg)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=M9y5NjAl44lAL_Vh2crmEehZU_PMU6KS&authKey=ZSDz8hEREWSaPuxQV3gEwqGIaGjfRNnkB4rJjf0IvXhrSUGSGwQFmBA%2Boe8HFxyl&noverify=0&group_code=127358632) 点击按钮入群。
+### 1. 环境要求
+- **JDK**：17+
+- **Maven**：3.8+
+- **Node.js**：16+（Node 17+ / 24 需配置 `NODE_OPTIONS=--openssl-legacy-provider`）
+- **MySQL**：8.0+
+- **Redis**：5.0+（本机服务或使用 `tools/redis/` 便携版）
+
+### 2. 初始化数据库
+在 MySQL 中创建数据库 `intelligent-grading-system`（字符集 `utf8mb4`），并导入全量脚本：
+```sql
+CREATE DATABASE IF NOT EXISTS `intelligent-grading-system`
+  DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+```
+```bash
+mysql -u root -p intelligent-grading-system < sql/intelligent-grading-system.sql
+```
+
+### 3. 检查本地配置
+- **数据源**：`ruoyi-admin/src/main/resources/application-druid.yml`（默认连接本机 `127.0.0.1:3306/intelligent-grading-system`）。
+- **Redis 与上传路径**：`ruoyi-admin/src/main/resources/application.yml`（默认连接本机 `127.0.0.1:6379`，端口 `8887`）。
+- **OCR 与 AI 预评（可选）**：在 `ruoyi-admin/src/main/resources/` 下新建 `application-local.yml`（已加入 `.gitignore`，不会提交到仓库）配置密钥：
+  ```yaml
+  ocr:
+    tencent:
+      secret-id: your-secret-id
+      secret-key: your-secret-key
+      region: ap-shanghai
+  ai:
+    scoring:
+      base-url: https://api.deepseek.com/v1
+      api-key: your-api-key
+      model: deepseek-chat
+  ```
+
+### 4. 启动项目
+
+#### 方式一：Windows 一键脚本（推荐，免 IDE）
+1. 双击根目录 `start-backend.bat` 启动后端（`http://localhost:8887`）。
+2. 双击根目录 `start-frontend.bat` 启动前端（`http://localhost:8080`）。
+
+#### 方式二：命令行手动启动
+```powershell
+# 1. 打包并启动后端
+mvn package -DskipTests
+java -Dfile.encoding=UTF-8 -jar ruoyi-admin/target/jxxdxy-igs.jar
+
+# 2. 启动 PC 前端（新开终端）
+cd ruoyi-ui
+npm install --legacy-peer-deps
+$env:NODE_OPTIONS="--openssl-legacy-provider"
+$env:port="8080"
+npm run dev
+```
+
+### 5. 访问系统
+- **PC 管理端**：`http://localhost:8080`
+- **后端 API / Swagger 文档**：`http://localhost:8887/swagger-ui.html`
+- **默认管理员账号**：`admin` / `admin123`（以数据库实际数据为准）
+
+---
+
+## 五、相关文档
+
+- [智能阅卷功能详细设计](doc/智能阅卷功能详细设计.md)
+- [移动端功能规划](doc/移动端功能规划.md)
+- [Python 扫描桥接功能与教学说明](python-service/README-教学说明.md)
+- `doc/智能阅卷系统_数据库设计说明书.docx`
+
+---
+
+## 六、开源协议
+
+本项目基于 [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue) 开源框架构建，遵循 [MIT License](LICENSE)。
